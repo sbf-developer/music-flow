@@ -459,7 +459,7 @@ class Pluck extends Node { // Karplus–Strong string
   constructor(ctx, [f, decay, bright], o) { super(); Object.assign(this, { ctx, f, decay, bright, pos: o.pos }); this.buf = new Float32Array(4096); this.reset(); }
   reset() { this.fresh = true; }
   excite() {
-    const { sr, rng } = this.ctx, N = clamp(Math.ceil(sr / Math.max(20, this.f.v)), 8, 4000), b = clamp(this.bright.v, 0, 1);
+    const { sr, rng } = this.ctx, N = clamp(Math.ceil(sr / Math.max(20, this.f.L[0])), 8, 4000), b = clamp(this.bright.L[0], 0, 1);
     this.buf.fill(0);
     const ex = new Float32Array(N), k = 0.06 + b * 0.94;
     let y = 0, y2 = 0, m = 0;
@@ -545,7 +545,7 @@ class Piano extends Node { // stretched partials on two slightly detuned strings
   constructor(ctx, [f, vel, bright, decay, det]) { super(true); Object.assign(this, { ctx, f, vel, bright, decay, det }); this.N = 26; const m = this.N * 2; for (const k of ['x', 'y', 'c', 's', 'pl', 'pr']) this[k] = new Float64Array(m); this.reset(); }
   reset() { this.fresh = true; }
   strike() {
-    const { sr, rng } = this.ctx, f = this.f.v, v = clamp(this.vel.v, 0.02, 1), br = clamp(this.bright.v, 0, 1);
+    const { sr, rng } = this.ctx, f = Math.max(16, this.f.L[0]), v = clamp(this.vel.L[0], 0.02, 1), br = clamp(this.bright.L[0], 0, 1);
     const B = 0.00025 * Math.pow(f / 200, 1.2) + 0.00005, cut = (350 + 5200 * v * v * (0.25 + br * 1.3) + br * 900) * Math.pow(f / 260, 0.35);
     const base = this.decay.v * clamp(7 * Math.pow(220 / f, 0.55), 0.35, 14), pan = clamp((Math.log2(f / 260) * 0.17), -0.5, 0.5);
     this.count = 0;
@@ -576,7 +576,7 @@ class Piano extends Node { // stretched partials on two slightly detuned strings
       for (let j = 0; j < n; j++) { const t = a * cc - b * ss; b = a * ss + b * cc; a = t; L[j] += b * l; R[j] += b * r; }
       x[i] = a; y[i] = b;
     }
-    const damp = this.ctx.gate.v > 0 || this.f.v > 1300 ? 1 : Math.exp(-1 / (0.07 * sr));
+    const damp = this.ctx.gate.v > 0 || this.f.L[0] > 1300 ? 1 : Math.exp(-1 / (0.07 * sr));
     for (let j = 0; j < n; j++) {
       this.at = Math.min(1, this.at + 1 / (0.0012 * sr));
       this.hl += ((this.ctx.rng() * 2 - 1) * this.hn - this.hl) * 0.12;
@@ -586,6 +586,69 @@ class Piano extends Node { // stretched partials on two slightly detuned strings
       L[j] = (L[j] + this.hl) * g; R[j] = (R[j] + this.hl) * g;
     }
   }
+}
+// soprano a e i o u: frequency, level in dB, bandwidth for five resonances
+const SING = [[800, 0, 80, 1150, -6, 90, 2900, -26, 120, 3900, -20, 130, 4950, -42, 140], [350, 0, 60, 2000, -18, 100, 2800, -15, 120, 3600, -36, 150, 4950, -48, 200], [270, 0, 60, 2140, -12, 90, 2950, -24, 100, 3900, -24, 120, 4950, -40, 120], [450, 0, 70, 800, -9, 80, 2830, -20, 100, 3800, -22, 130, 4950, -46, 135], [325, 0, 50, 700, -14, 60, 2700, -30, 170, 3800, -36, 180, 4950, -52, 200]];
+class Vox extends Node { // a sung voice: breathing vocal folds into five resonances
+  constructor(ctx, [f, vowel, breath, size]) { super(); Object.assign(this, { ctx, f, vowel, breath, size }); this.s = new Float64Array(10); this.reset(); }
+  reset() { this.s.fill(0); this.p = 0; this.j = 0; this.jt = 0; this.z = 0; this.n = 0; }
+  run(n) {
+    const { L, s, ctx } = this, f = this.f.L, sr = ctx.sr, br = clamp(this.breath.L[0], 0, 1), v = clamp(this.vowel.L[0], 0, 4), i = Math.min(3, Math.floor(v)), t = v - i, A = SING[i], B = SING[i + 1], size = clamp(this.size.L[0], 0.4, 2);
+    this.jt = (ctx.rng() * 2 - 1) * 0.006;
+    const src = this.L; let { p, j, z } = this;
+    for (let q = 0; q < n; q++) {
+      j += (this.jt - j) * 0.002;
+      const inc = (f[q] * (1 + j)) / sr; p += inc; if (p >= 1) p -= 1;
+      const g = p < 0.6 ? Math.sin((Math.PI * p) / 0.6) : 0, open = g * g; // airflow while the folds are open
+      const d = open - z; z = open; // its slope is what we hear
+      src[q] = (d / Math.max(inc, 1e-5)) * 0.16 * (1 - br * 0.5) + (ctx.rng() * 2 - 1) * br * (0.12 + open * 0.5);
+    }
+    this.p = p; this.j = j; this.z = z;
+    const f0 = f[0], X = (this.x ||= new Float32Array(BLOCK)); X.set(src); src.fill(0);
+    for (let m = 0; m < 5; m++) {
+      let fr = (A[m * 3] + (B[m * 3] - A[m * 3]) * t) * size; if (m === 0 && fr < f0) fr = f0; // singers raise the first resonance to the note
+      const gain = Math.pow(10, (A[m * 3 + 1] + (B[m * 3 + 1] - A[m * 3 + 1]) * t + (m > 1 ? 7 : 0)) / 20), bw = A[m * 3 + 2] + (B[m * 3 + 2] - A[m * 3 + 2]) * t;
+      const g = Math.tan((Math.PI * Math.min(fr, sr * 0.45)) / sr), k = Math.min(1.6, (bw * 1.6) / fr), a1 = 1 / (1 + g * (g + k)), a2 = g * a1, a3 = g * a2; let c1 = s[m * 2], c2 = s[m * 2 + 1];
+      for (let q = 0; q < n; q++) { const v3 = X[q] - c2, v1 = a1 * c1 + a2 * v3, v2 = c2 + a2 * c1 + a3 * v3; c1 = 2 * v1 - c1; c2 = 2 * v2 - c2; src[q] += v1 * k * gain * 2.2; }
+      s[m * 2] = c1 || 0; s[m * 2 + 1] = c2 || 0;
+    }
+  }
+}
+class Bowed extends Node { // a bow dragging across a string
+  constructor(ctx, [f, press, bright]) { super(); Object.assign(this, { ctx, f, press, bright }); this.a = new Float32Array(4096); this.b = new Float32Array(1024); this.reset(); }
+  reset() { this.a.fill(0); this.b.fill(0); this.w = 0; this.lp = 0; this.v = 0; this.y = 0; }
+  run(n) {
+    const { a, b, L, ctx } = this, sr = ctx.sr, pr = clamp(this.press.L[0], 0.02, 1), slope = 5 - 4 * pr, br = 0.35 + clamp(this.bright.L[0], 0, 1) * 0.6, on = ctx.gate.v > 0; let { w, lp } = this;
+    for (let i = 0; i < n; i++) {
+      const T = sr / Math.max(25, this.f.L[i]) - 1.5 - (1 - br) / br, beta = 0.127, d1 = Math.min(4090, T * (1 - beta)), d2 = Math.min(1020, T * beta), i1 = d1 | 0, i2 = d2 | 0, f1 = d1 - i1, f2 = d2 - i2;
+      this.v += ((on ? 0.05 + 0.2 * pr : 0) - this.v) * 0.0004;
+      const nut = a[(w - i1) & 4095] * (1 - f1) + a[(w - i1 - 1) & 4095] * f1, brg = b[(w - i2) & 1023] * (1 - f2) + b[(w - i2 - 1) & 1023] * f2;
+      lp += (brg * 0.985 - lp) * br;
+      const br1 = -lp, nt1 = -nut * 0.995, vel = br1 + nt1, dv = this.v * (1 + (ctx.rng() - 0.5) * 0.02) - vel;
+      let q = Math.pow(Math.abs((dv + 0.001) * slope) + 0.75, -4); if (q > 1) q = 1;
+      const nv = dv * q; w++;
+      a[w & 4095] = br1 + nv; b[w & 1023] = nt1 + nv; L[i] = lp * 3;
+    }
+    this.w = w & 0xffffff; this.lp = lp || 0;
+  }
+}
+class Cloud extends Node { // dozens of tiny sine grains scattered around the note
+  constructor(ctx, [f, rate, size, scatter], o) { super(true); Object.assign(this, { ctx, f, rate, size, scatter, spread: o.spread, rat: nums(o.ratios) }); this.G = 28; for (const k of ['p', 'i', 't', 'd', 'l', 'r']) this[k] = new Float64Array(this.G); this.reset(); }
+  reset() { this.d.fill(0); this.next = 0; }
+  run(n) {
+    const { L, R, p, t, d, l, r, ctx, G } = this, sr = ctx.sr, rng = ctx.rng; L.fill(0); R.fill(0);
+    this.next -= n / sr;
+    while (this.next <= 0) {
+      this.next += (0.3 + rng() * 1.4) / Math.max(0.5, this.rate.L[0]);
+      for (let g = 0; g < G; g++) if (d[g] <= 0) { const pan = (rng() * 2 - 1) * this.spread, a = 0.35 + rng() * 0.65; p[g] = 0; this.i[g] = (this.f.L[0] * this.rat[Math.floor(rng() * this.rat.length)] * Math.pow(2, ((rng() * 2 - 1) * this.scatter.L[0]) / 1200)) / sr; t[g] = 0; d[g] = Math.max(64, this.size.L[0] * (0.5 + rng()) * sr); l[g] = a * Math.min(1, 1 - pan); r[g] = a * Math.min(1, 1 + pan); break; }
+    }
+    for (let g = 0; g < G; g++) { if (d[g] <= 0) continue; let q = p[g], k = t[g]; const inc = this.i[g], D = d[g]; if (inc > 0.45) { d[g] = 0; continue; } for (let i = 0; i < n && k < D; i++, k++) { const x = k / D, w = 4 * x * (1 - x), y = SINE[(q * TSIZE) | 0] * w * w * 0.4; L[i] += y * l[g]; R[i] += y * r[g]; q += inc; if (q >= 1) q -= 1; } p[g] = q; t[g] = k; if (k >= D) d[g] = 0; }
+  }
+}
+class Grind extends Node { // a sine fed back into itself, from pure to snarling
+  constructor(ctx, [f, amt]) { super(); Object.assign(this, { ctx, f, amt }); this.reset(); }
+  reset() { this.p = 0; this.a = 0; this.b = 0; }
+  run(n) { let { p, a, b } = this; const f = this.f.L, k = this.amt.L, isr = 1 / this.ctx.sr; for (let i = 0; i < n; i++) { let q = p + (a + b) * 0.5 * k[i] * 0.22; q -= Math.floor(q); b = a; a = SINE[(q * TSIZE) | 0]; this.L[i] = a; p += f[i] * isr; if (p >= 1) p -= 1; } this.p = p; this.a = a; this.b = b; }
 }
 class Sample extends Node {
   constructor(ctx, [rate, start], o) { super(); Object.assign(this, { ctx, rate, start, o }); this.reset(); }
@@ -700,6 +763,10 @@ export const VOCAB = {
   comb: { args: { x: null, f: 200, decay: 0.5, damp: 0.2 }, opts: {}, doc: 'tuned resonating tube or string fed by x (blown, bowed, metallic)', make: (c, a) => new Comb(c, a) },
   modes: { args: { x: null, f: 440 }, opts: { ratios: '1 2.76 5.4', decays: '1 .5 .3', gains: '1 .5 .25' }, doc: "ringing resonators: modes(click(), f, ratios='1 2.76 5.4', decays='2 1 .5', gains='1 .5 .3') for bells, bars, skins, bowls", make: (c, a, o) => new Modes(c, a, o) },
   piano: { args: { f: null, vel: 0.8, bright: 0.5, decay: 1, detune: 1 }, opts: {}, doc: 'struck piano strings; detune 3+ = old upright', make: (c, a, o) => new Piano(c, a, o) },
+  vox: { args: { f: null, vowel: 0, breath: 0.25, size: 1 }, opts: {}, doc: 'a singing human voice (angelic high, throat-like low). vowel 0=a 1=e 2=i 3=o 4=u, size 0.8 larger body, 1.2 child. Add vibrato on f', make: (c, a) => new Vox(c, a) },
+  bowed: { args: { f: null, pressure: 0.5, bright: 0.5 }, opts: {}, doc: 'bowed string: cello, viola, scraping iron at high pressure', make: (c, a) => new Bowed(c, a) },
+  cloud: { args: { f: null, rate: 18, size: 0.25, scatter: 12 }, opts: { ratios: '1 2 3 4', spread: 1 }, doc: 'cloud of tiny grains around the note: rate per second, size in seconds, scatter in cents, ratios = harmonics to pick from', make: (c, a, o) => new Cloud(c, a, o) },
+  grind: { args: { f: null, amt: 1 }, opts: {}, doc: 'sine feeding back into itself: 0 pure, 1 reedy saw, 2+ snarling noise', make: (c, a) => new Grind(c, a) },
   sample: { args: { rate: 1, start: 0 }, opts: { name: '', loop: 0 }, doc: "imported audio: sample(f/261.6, name='vox')", make: (c, a, o) => new Sample(c, a, o) },
   drive: { args: { x: null, amt: 2 }, opts: {}, doc: 'soft saturation 1–20', make: (c, a, o) => new Drive(c, a, o, 'soft') },
   clip: { args: { x: null, amt: 2 }, opts: {}, doc: 'hard clip', make: (c, a, o) => new Drive(c, a, o, 'clip') },

@@ -69,6 +69,23 @@ export const SOUNDS = {
     grit = drive(peak(hp(flt,70), 520, .3, 6), 2+Dirt*9)
     out = (grit*.8 + sine(f)*.5)*env`, {Bright: 0.45, Dirt: 0.55}, { mono: true }),
 
+  'Grind bass': S('Bass', `
+    env = adsr(.004,.25,.7,.06)
+    g = grind(f, (.7+Snarl*2.4)*(.45+perc(0,.4)*.55)) + saw(f*1.003, voices=3, detune=15, spread=.7)*(.25+Snarl*.4)
+    teeth = drive(peak(hp(g,130), 650+perc(0,.3)*900, .25, 7), 3+Snarl*9)
+    out = (lp(teeth, 700+Bright*5200+perc(0,.12)*1800,.15)*.85 + sine(f)*.7)*env`, { Snarl: 0.45, Bright: 0.4 }, { mono: true, glide: 0.05 }),
+  'Fallen 808': S('Bass', `
+    p = f*(1+1.2*perc(0,.045))
+    env = adsr(.002,.6+Length*3,.3+Length*.3,.12)
+    s = sine(p) + sine(p*2)*.1
+    dirt = drive(hp(drive(s, 3+Dirt*14),120), 2+Dirt*5)
+    out = (drive(s,1.6)*.9 + lp(dirt,900+Dirt*3000,.1)*(.12+Dirt*.4))*env + hp(noise(),2500)*perc(0,.006)*.3`, { Length: 0.5, Dirt: 0.45 }, { mono: true, glide: 0.11 }),
+  'Rolling bass': S('Bass', `
+    env = adsr(.003,.12,.55,.035)
+    s = saw(f, voices=2, detune=9, spread=0) + pulse(f, .32+lfo(.21)*.1)*.7
+    flt = ladder(s, 110+f+Bright*900+perc(0,.15)*Bite*2600*vel, .3, 2)
+    out = (drive(flt,2)*.75 + sine(f)*Sub)*env`, { Bite: 0.55, Bright: 0.4, Sub: 0.42 }, { mono: true }),
+
   // ── keys ──
   'Grand piano': S('Keys', `out = piano(f, vel, .25+Bright*.75, .5+Sustain)`, { Bright: 0.55, Sustain: 0.6 }, { voices: 20 }),
   'Felt piano': S('Keys', `
@@ -230,6 +247,88 @@ export const SOUNDS = {
     s = modes(click(), f*2, ratios='1 2.32 4.25 6.63', decays='3 1.6 .8 .4', gains='1 .5 .25 .12')
     out = stereo(s, delay(s,.011,.1)*.9+s*.2)*perc(.002,4)`, {}, { voices: 14 }),
 
+  // ── angelic ──
+  'Angel voice': S('Angelic', `
+    vib = 1 + lfo(5.1+rand(0,.5))*.007*Tremble*min(1,t*1.3) + lfo(1.3,shape='smooth',phase=-1)*.0025
+    v = vox(f*vib, Vowel*4, .12+Breath*.5, 1.04)
+    out = hp(v,180)*adsr(.09+Soft*.5,.3,.9,.35)`, { Vowel: 0.05, Breath: 0.35, Tremble: 0.45, Soft: 0.3 }, { voices: 6, glide: 0.05 }),
+  'Angel choir': S('Angelic', `
+    d = 1 + lfo(4.6+rand(0,1),phase=-1)*.005*min(1,t)
+    a = vox(f*d*1.004, Vowel*4, .3+Breath*.5, 1)
+    b = vox(f*.9955, Vowel*3.4+lfo(.2,shape='smooth',phase=-1)*.4, .35+Breath*.5, .94)
+    c = vox(f*(1+lfo(.9,shape='smooth',phase=-1)*.004), Vowel*4, .3+Breath*.5, 1.09)
+    out = hp(stereo(a+c*.5, b+c*.5),140)*adsr(.18+Attack*1.6,.6,.92,.7)`, { Vowel: 0.7, Breath: 0.4, Attack: 0.3 }, { voices: 8 }),
+  'Halo': S('Angelic', `
+    env = adsr(.02+Soft*.8,.6,.8,.6)
+    s = saw(f, voices=7, detune=14+Wide*20, spread=1) + sine(f*2.002)*.4
+    air = bp(noise(stereo=1), f*4, .8)*.5*Air
+    out = hp(lp(s,700+Bright*Bright*9000+env*900,.05)+air,220)*env`, { Bright: 0.45, Wide: 0.5, Air: 0.4, Soft: 0.3 }, { voices: 10 }),
+  'Star dust': S('Angelic', `
+    out = (cloud(f, 10+Density*50, .08+Long*.5, 6+Haze*40, ratios='1 2 2 3 4 6') + sine(f)*.08)*adsr(.2,.5,.9,1)`, { Density: 0.4, Long: 0.4, Haze: 0.3 }, { voices: 6 }),
+  'Ice keys': S('Angelic', `
+    m = sine(f*3.0005)*perc(0,.5)*(.2+Ice*1.8) + sine(f*7.01)*perc(0,.06)*Ice*.9
+    s = stereo(sine(f*1.0012, m), sine(f*.9988, m*.9)) + tri(f*2)*.12*perc(0,1.2)
+    out = s*adsr(.002,.5+Long*2.5,.12,.4+Long)`, { Ice: 0.45, Long: 0.5 }, { voices: 14 }),
+  'Cathedral': S('Angelic', `
+    vib = 1+lfo(5.8)*.0025
+    s = wave(f*vib, partials='1 .7 .1 .6 0 .3 0 .45 0 0 0 .2', voices=3, detune=5, spread=.9) + wave(f/2, partials='1 0 .4')*.4 + hp(noise(stereo=1),3000)*.02
+    out = lp(s,900+Bright*7000,.02)*adsr(.09,.1,1,.35)`, { Bright: 0.4 }, { voices: 12 }),
+  'Heaven strings': S('Angelic', `
+    vib = 1+lfo(4.8+rand(0,.8),phase=-1)*.004*min(1,t*1.2)
+    s = saw(f*vib, voices=7, detune=19, spread=1) + saw(f*2*vib, voices=3, detune=14, spread=1)*.3
+    out = hp(lp(s,900+Bright*8000,.04),260)*adsr(.35+Attack*1.5,.8,.9,.9)`, { Attack: 0.3, Bright: 0.5 }, { voices: 12 }),
+  'Glass harp': S('Angelic', `
+    rub = bp(noise(),f,.985)*3
+    s = sine(f*(1+lfo(3.8)*.0015)) + sine(f*2.76)*.05 + rub*.2
+    out = pan(s, lfo(.3,phase=-1)*.4)*adsr(.35,.3,.95,.9)*(1+lfo(4.4)*.12)`, {}, { voices: 8 }),
+  // ── murk ──
+  'Drowned piano': S('Murk', `
+    p = piano(f, vel*.7, .2, .9, detune=3)
+    tape = delay(p, .02+lfo(.7,shape='smooth',phase=-1)*.004*Warp+lfo(6.1)*.0002*Warp, 0)
+    q = drive(lp(tape, 500+Surface*3500,.12)*2, 1.5+Warp*3)
+    out = q + bp(noise(),700,.4)*perc(.003,.09)*.03`, { Surface: 0.35, Warp: 0.6 }, { voices: 16 }),
+  'Cassette guitar': S('Murk', `
+    w = 1 + lfo(.9,shape='smooth',phase=-1)*.007*Warp + lfo(7)*.0011*Warp
+    s = pluck(f*w, 3.2, .42, pos=.18) + pluck(f*w*1.004, 3, .38, pos=.24)*.6
+    out = hp(lp(drive(s*1.5, 1.4+Dirt*5), 1500+Bright*3500,.15),95)*adsr(.001,3,1,.15)`, { Bright: 0.4, Warp: 0.5, Dirt: 0.35 }, { voices: 12 }),
+  'Shoegaze wall': S('Murk', `
+    w = 1 + lfo(1.1,shape='smooth',phase=-1)*.008*Sway
+    s = pluck(f*w, 9, .7, pos=.14) + pluck(f*w*1.006, 9, .66, pos=.2) + saw(f*w, voices=3, detune=22, spread=1)*.22
+    amp = drive(hp(s,120)*(3+Gain*9), 6+Gain*12)
+    d = delay(amp,.019+lfo(.4)*.003,.15)
+    out = lp4(peak(stereo(amp, amp*.3+d*.9),700,.2,3), 1500+Bright*3500,.08)*adsr(.05,3,1,.4)`, { Gain: 0.5, Bright: 0.4, Sway: 0.5 }, { voices: 8 }),
+  'Fog pad': S('Murk', `
+    env = adsr(.4+Attack*2,1,.9,1.5)
+    s = saw(f*(1+lfo(.5,shape='smooth',phase=-1)*.006), voices=5, detune=20, spread=1) + pink(stereo=1)*.12 + sine(f/2)*.4
+    out = lp4(drive(s,2), 160+f*.6+Bright*1500*(.6+lfo(.11,phase=-1)*.4),.2)*env`, { Attack: 0.3, Bright: 0.35 }, { voices: 10 }),
+  'Black organ': S('Murk', `
+    s = wave(f/2, partials='1 .8 .5 0 .4 0 0 .3')+wave(f*1.003, partials='1 0 .6 0 .3')*.6
+    out = lp(drive(s, 2+Dirt*9)*(1+lfo(5.4)*.1), 500+Bright*3800,.15)*adsr(.02,.1,1,.1)`, { Dirt: 0.45, Bright: 0.35 }, { voices: 8 }),
+  'Lone cello': S('Murk', `
+    vib = 1+lfo(5.2)*.006*min(1,t*1.4)
+    b = bowed(f*vib, .35+Press*.45, .3+Bright*.6)
+    out = lp(b+bp(b,230,.4)*.7+bp(b,480,.4)*.4, 1200+Bright*4500,.05)*adsr(.12,.3,.95,.3)`, { Press: 0.35, Bright: 0.45 }, { mono: true, glide: 0.09 }),
+  'Bowed iron': S('Murk', `
+    b = bowed(f*(1+lfo(.6,shape='smooth')*.004), .7+Force*.3, .7)
+    out = lp(drive(b + comb(b, f*1.4983, .8, .3)*.35, 2+Force*5),700+Bright*4500,.15)*adsr(.3,.4,1,.8)`, { Force: 0.4, Bright: 0.4 }, { voices: 4 }),
+  'Throat': S('Murk', `
+    v = vox(f*(1+lfo(4.2)*.004), 3+lfo(.15,shape='smooth',phase=-1)*Move*1.2, .2+Breath*.4, .82)
+    out = (drive(v*1.5,1.5+Dirt*4)+sine(f)*.25)*adsr(.25,.4,.95,.6)`, { Move: 0.5, Breath: 0.3, Dirt: 0.3 }, { voices: 6 }),
+  'Toy box': S('Murk', `
+    w = 1+lfo(1.7,shape='smooth',phase=-1)*.008*Broken
+    s = modes(click(), f*2*(1+rand(-.004,.004)*Broken), ratios='1 2.76 5.4', decays='.7 .25 .1', gains='1 .4 .2')
+    out = crush(lp(s*w,3800),9,1+Broken*4) + bp(noise(),2600,.4)*perc(0,.01)*.08`, { Broken: 0.5 }, { voices: 14 }),
+  'Nightmare strings': S('Murk', `
+    s = saw(f*(1+lfo(6.5+rand(0,1.5),phase=-1)*.012*Fear), voices=6, detune=30+Fear*50, spread=1)
+    out = hp(bp(s, 900+Bright*2500,.1)+s*.3,200)*adsr(.5,.5,1,.7)*(1-Fear*.35+lfo(11,phase=-1)*Fear*.35)`, { Fear: 0.4, Bright: 0.4 }, { voices: 10 }),
+  'Abyss': S('Murk', `
+    s = grind(f/2, .5+Grit*1.3) + sine(f/2)*.6 + saw(f*(1+lfo(.23)*.002), voices=3, detune=11, spread=1)*.3
+    out = lp4(s,110+Open*1500*(.6+lfo(.07,phase=-1)*.4),.25)*adsr(.8,1,1,2)`, { Grit: 0.4, Open: 0.35 }, { voices: 4 }),
+  'Ghost': S('Murk', `
+    vib = 1 + lfo(4.9)*.009*Shiver*min(1,t*1.5)
+    s = sine(f*vib) + sine(f*vib*2)*.12 + bp(noise(stereo=1), f*2, .93)*Air*1.6
+    out = s*adsr(.14,.4,.8,.5)`, { Air: 0.4, Shiver: 0.5 }, { mono: true, glide: 0.16 }),
+
   // ── wind and brass ──
   'Flute': S('Wind', `
     vib = 1+lfo(5)*.006*Vibrato*min(1,t*1.5)
@@ -330,6 +429,38 @@ export const SOUNDS = {
     out = modes(click()+noise()*perc(0,.005)*.1, p, ratios='1 1.55 2.2 2.9', decays='.22 .1 .06 .04', gains='1 .35 .3 .2') + bp(noise(),1700,.4)*perc(0,.01)*.35`, { Tune: 0.4 }, { voices: 3 }),
   'Cowbell': S('Drum', `out = bp(square(545)+square(815),1500,.35)*(perc(0,.03)*.6+perc(0,.32)*.5)`, {}, { voices: 2 }),
   'Wood block': S('Drum', `out = modes(click(), 900+Tune*900, ratios='1 1.62 2.7', decays='.07 .05 .02', gains='1 .5 .3')`, { Tune: 0.4 }, { voices: 3 }),
+  'Dark kick': S('Drum', `
+    p = 46+Tune*14 + 80*perc(0,.1) + 280*perc(0,.025)
+    env = slew(clamp((.15+Tail*.28-t)/.05, 0, 1), .004)*(1.05-t*1.2)
+    body = sine(p)*env
+    grit = drive(body + .1*env, 2.5+Dirt*9)
+    crunch = lp(drive(hp(grit,120), 2.5+Dirt*6), 2400+Dirt*3200)
+    out = clip(drive(body,1.8)*.95 + crunch*(.15+Dirt*.55)*env + hp(noise(),2600)*perc(0,.007)*.5, 1.15)`, { Tune: 0.1, Dirt: 0.5, Tail: 0.3 }, { voices: 2, note: 'C2' }),
+  'Buried kick': S('Drum', `
+    body = sine(44+Tune*14+70*perc(0,.06))*perc(.001,.35+Length*.5)
+    thump = lp(noise(),300)*perc(0,.05)*.6
+    out = lp(drive(body+thump, 2+Dirt*5), 260+Dirt*1200,.1)`, { Tune: 0.2, Length: 0.4, Dirt: 0.4 }, { voices: 2, note: 'C2' }),
+  'Ash snare': S('Drum', `
+    n = noise(stereo=1)
+    s = lp(hp(n,350),4200)*perc(.0005,.12+Length*.35) + sine(158+50*perc(0,.02))*perc(0,.09)*.7
+    out = crush(drive(s, 2+Dirt*7), 10-Dirt*4, 1+Dirt*2.5)`, { Length: 0.35, Dirt: 0.4 }, { voices: 3 }),
+  'Vault snare': S('Drum', `
+    n = noise(stereo=1)
+    hit = bp(n,1500,.1)*perc(0,.07) + sine(190+110*perc(0,.018))*perc(0,.12)*.9
+    room = lp(hp(n,500),3800)*points('0 0 .004 .45 .16 .3 .2 .02 .26 0')
+    out = drive(hit+room*Room*1.6,2.4)`, { Room: 0.6 }, { voices: 3 }),
+  'Dark clap': S('Drum', `
+    env = points('0 0 .001 1 .008 .2 .0095 1 .02 .25 .0215 1 .05 .3 .12 .07 .2 0')
+    n = noise(stereo=1)
+    out = bp(n, 1500+Tone*1400, .15)*env*1.4 + hp(n,5000)*env*.25`, { Tone: 0.4 }, { voices: 3 }),
+  'Soft hat': S('Drum', `out = hp4(noise(), 7600+Tone*2500, .1)*perc(.0005,.028+Length*.14)`, { Tone: 0.4, Length: 0.2 }, { voices: 2, choke: 'hat' }),
+  'Airy open hat': S('Drum', `out = hp4(noise(stereo=1), 6400+Tone*2500, .1)*points('0 0 .002 1 .07 .55 .16 .12 .22 0')`, { Tone: 0.4 }, { voices: 2, choke: 'hat' }),
+  'Tape hat': S('Drum', `out = crush(bp(noise(),5200+Tone*2600,.3)*perc(.0008,.04+Length*.2),6,3)`, { Tone: 0.4, Length: 0.2 }, { voices: 2, choke: 'hat' }),
+  'Breath': S('Drum', `
+    n = noise(stereo=1)
+    out = (bp(n,900+Tone*1300,.55)+bp(n,2700+Tone*1500,.5)*.6)*points('0 0 .05 .8 .09 1 .2 .3 .34 0')`, { Tone: 0.4 }, { voices: 3 }),
+  'Body hit': S('Drum', `out = drive(sine(62+Tune*60+60*perc(0,.03))*perc(.001,.22) + lp(noise(),650)*perc(0,.045)*.8, 2)`, { Tune: 0.3 }, { voices: 3 }),
+  'Wash': S('Drum', `out = lp(hp(noise(stereo=1),2200), 2200+perc(0,1.6)*9000)*perc(.002,1.4+Length*2.6)`, { Length: 0.4 }, { voices: 2 }),
   'Glitch': S('Drum', `out = crush(sine(300+rand(0,3000), sine(rand(80,900))*8)*perc(0,.02+rand(0,.06)), 5, 3)`, {}, { voices: 3 }),
 };
 
@@ -340,6 +471,8 @@ Object.assign(SOUNDS, {
   '808 kit': kit({ kick: { use: '808 kick' }, snare: { use: '808 snare', vol: -4 }, clap: { use: 'Clap', vol: -5 }, hat: { use: 'Closed hat', vol: -12 }, openhat: { use: 'Open hat', vol: -13 }, rim: { use: 'Rim', vol: -9 }, cowbell: { use: 'Cowbell', vol: -11, pan: 0.2 }, tom: { use: 'Tom', vol: -7 }, conga: { use: 'Conga', vol: -9, pan: -0.25 }, crash: { use: 'Crash', vol: -14 }, glitch: { use: 'Glitch', vol: -14, pan: 0.3 } }),
   'Room kit': kit({ kick: { use: 'Room kick' }, snare: { use: 'Room snare', vol: -3 }, ghost: { use: 'Room snare', vol: -13, knobs: { Snap: 0.3, Length: 0.1 } }, rim: { use: 'Rim', vol: -8 }, hat: { use: 'Real hat', vol: -12, pan: 0.25 }, openhat: { use: 'Real hat', vol: -13, pan: 0.25, knobs: { Length: 0.8 } }, ride: { use: 'Ride', vol: -13, pan: -0.3 }, crash: { use: 'Crash', vol: -12, pan: -0.2 }, tom: { use: 'Tom', vol: -5, pan: 0.15 }, lowtom: { use: 'Tom', vol: -5, pan: -0.25, knobs: { Tune: 0.05 } }, tambourine: { use: 'Tambourine', vol: -13, pan: -0.35 } }),
   'Dusty kit': kit({ kick: { use: 'Room kick', knobs: { Tune: 0.2, Beater: 0.2 } }, snare: { use: 'Room snare', vol: -4, knobs: { Snap: 0.35, Tune: 0.2 } }, rim: { use: 'Rim', vol: -9, knobs: { Tune: 0.2 } }, hat: { use: 'Real hat', vol: -14, pan: 0.2, knobs: { Length: 0.06 } }, openhat: { use: 'Real hat', vol: -16, pan: 0.2, knobs: { Length: 0.5 } }, shaker: { use: 'Shaker', vol: -16, pan: -0.3, knobs: { Tone: 0.2 } }, brush: { use: 'Brush', vol: -11 } }),
+  'Fog kit': kit({ kick: { use: 'Buried kick' }, snare: { use: 'Ash snare', vol: -4 }, ghost: { use: 'Ash snare', vol: -15, knobs: { Length: 0.1 } }, clap: { use: 'Dark clap', vol: -6 }, hat: { use: 'Tape hat', vol: -12, pan: 0.15 }, openhat: { use: 'Tape hat', vol: -13, pan: 0.15, knobs: { Length: 0.9 } }, breath: { use: 'Breath', vol: -13, pan: -0.25 }, body: { use: 'Body hit', vol: -7 }, wash: { use: 'Wash', vol: -11 }, shaker: { use: 'Shaker', vol: -16, pan: -0.3, knobs: { Tone: 0.1 } } }),
+  'Night kit': kit({ kick: { use: 'Dark kick' }, snare: { use: 'Vault snare', vol: -4 }, ghost: { use: 'Vault snare', vol: -16, knobs: { Room: 0.1 } }, clap: { use: 'Dark clap', vol: -4 }, hat: { use: 'Soft hat', vol: -12, pan: 0.12 }, openhat: { use: 'Airy open hat', vol: -12 }, breath: { use: 'Breath', vol: -14, pan: -0.25 }, body: { use: 'Body hit', vol: -7 }, wash: { use: 'Wash', vol: -9 }, shaker: { use: 'Shaker', vol: -14, pan: -0.3 }, glitch: { use: 'Glitch', vol: -16, pan: 0.35 } }),
   'Techno kit': kit({ kick: { use: 'Hard kick' }, clap: { use: 'Clap', vol: -7 }, snare: { use: 'Snare', vol: -8 }, hat: { use: 'Closed hat', vol: -13, knobs: { Tune: 0.7 } }, openhat: { use: 'Open hat', vol: -12 }, ride: { use: 'Ride', vol: -14 }, rim: { use: 'Rim', vol: -11 }, tom: { use: 'Tom', vol: -8, knobs: { Tune: 0.1 } }, glitch: { use: 'Glitch', vol: -13, pan: 0.3 }, crash: { use: 'Crash', vol: -13 } }),
 });
 

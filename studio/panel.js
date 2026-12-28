@@ -63,7 +63,12 @@ function picker(app, anchor, at, t, pad, only) {
   const groups = {}, now = pad ? resolveSound(resolveSound(t.sound).kit[pad]) : resolveSound(t.sound);
   for (const [n, s] of Object.entries(SOUNDS)) if (only ? s.group === only : pad ? s.group === 'Drum' : s.group !== 'Drum') (groups[s.group] ||= []).push(n);
   const old = pad ? resolveSound(t.sound).kit[pad] : null;
-  pop(anchor, () => Object.entries(groups).map(([g, l]) => [h('h4', {}, g), h('div.two', {}, l.map((n) => item(n, () => { app.edit([{ set: at, to: pad ? { use: n, ...(old.vol ? { vol: old.vol } : {}), ...(old.pan ? { pan: old.pan } : {}), ...(old.choke ? { choke: old.choke } : {}) } : n }], `Sound: ${n}`); if (!app.playing) app.audio.tap(t.id, /bass/i.test(n) ? 40 : 60, pad || (SOUNDS[n].kit ? 'kick' : undefined), 0.8, 500); }, '', now?.name === n)))]).flat(), { width: 400 });
+  const row = (n) => { const b = item(n, () => { app.edit([{ set: at, to: pad ? { use: n, ...(old.vol ? { vol: old.vol } : {}), ...(old.pan ? { pan: old.pan } : {}), ...(old.choke ? { choke: old.choke } : {}) } : n }], `Sound: ${n}`); for (const x of b.closest('.pop').querySelectorAll('[aria-current]')) x.removeAttribute('aria-current'); b.setAttribute('aria-current', 'true'); if (!app.playing) app.audio.tap(t.id, /bass|808|abyss/i.test(n) ? 40 : 60, pad || (SOUNDS[n].kit ? 'kick' : undefined), 0.8, 700); }, '', now?.name === n); return b; };
+  pop(anchor, () => {
+    const parts = Object.entries(groups).map(([g, l]) => h('section', {}, h('h4', {}, g), h('div.two', {}, l.map(row)))), none = h('p', { hidden: true }, 'Nothing by that name. Describe the sound to Claude and it will make it.');
+    const find = h('input.find', { type: 'search', placeholder: 'Find a sound', 'aria-label': 'Find a sound', oninput: () => { const q = find.value.trim().toLowerCase(); let any = false; for (const p of parts) { const whole = p.firstChild.textContent.toLowerCase().includes(q); let n = 0; for (const b of p.querySelectorAll('.item')) { b.hidden = !whole && !b.textContent.toLowerCase().includes(q); if (!b.hidden) n++; } p.hidden = !n; any ||= n > 0; } none.hidden = any; } });
+    return [find, ...parts, none];
+  }, { width: 420 });
 }
 
 function mixAndFx(app, col, home, list, mix) {

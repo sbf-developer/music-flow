@@ -29,6 +29,7 @@ Open http://localhost:4321. For the text bar to answer, either set `ANTHROPIC_AP
       osc = saw(f, voices=5, detune=14) + square(f/2)*.4
       out = ladder(osc, 200 + env*3000*Bite, .3) * env
 
+- **Plenty to choose from.** Over 100 sounds, from pianos and basses to singing voices, bowed strings, grain clouds and tape-worn murk, with a search box in the picker, and 28 effects.
 - **It has ears.** `listen` renders the song and reports loudness, tonal balance, energy per bar, level of each track, which parts mask each other, and the chords. `look` draws a spectrogram.
 - **One engine everywhere.** The same code makes the sound in the browser, on the command line and for the report, so Claude judges exactly what you hear.
 - **Loudness is matched.** Every patch is measured once, so 0 dB is equally loud for a sub bass and a bell Claude just invented.

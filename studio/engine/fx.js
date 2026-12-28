@@ -1,6 +1,6 @@
 // Effects. Each one lists its controls once; the knobs on screen, the checks on
 // incoming edits and the docs Claude reads all come from that same list.
-import { BLOCK, softclip, compile, instantiate, makeRng } from './lang.js';
+import { BLOCK, softclip, compile, instantiate, makeRng, mtof } from './lang.js';
 
 const TAU = Math.PI * 2;
 const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
@@ -41,6 +41,8 @@ class Biquad { // RBJ shelves, bells and cuts; stereo
     z[c * 2] = tidy(p); z[c * 2 + 1] = tidy(q);
   }
 }
+const NOTE = { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, b: 11 };
+const noteHz = (t) => { const m = /^([a-g])([#b]?)(-?\d)$/i.exec(t); return m ? mtof(NOTE[m[1].toLowerCase()] + (m[2] === '#' ? 1 : m[2] ? -1 : 0) + (Number(m[3]) + 1) * 12) : 0; };
 const lfoSin = (p) => Math.sin(TAU * p);
 
 // Each effect: fn(sr) returns process(L, R, n, p, ctx). p = current values.
@@ -349,6 +351,124 @@ export const FX = {
           const want = Math.min(sr * 2.8, Math.round((p.slice * 60 * sr) / ctx.bpm)), at = st % want; if (at === 0) len = want;
           const e = Math.min(1, at / 60, (len - at) / 60), g = e * Math.pow(1 - p.decay * 0.5, Math.floor(st / want));
           L[i] = a.read(len - at) * g; R[i] = b.read(len - at) * g; st++;
+        }
+      };
+    },
+  },
+  fog: {
+    label: 'Fog', doc: 'buries a sound: dull, smeared, saturated, drifting, like a tape of a tape',
+    params: { amount: num(0.5, 0, 1, '%', 'lin', 'how deep it is buried'), smear: num(0.5, 0, 1, '%', 'lin', 'blurs the edges'), drift: num(0.4, 0, 1, '%', 'lin', 'unsteady pitch'), grit: num(0.3, 0, 1, '%'), mix: MIX(1) },
+    make(sr) {
+      const a = new Line(sr * 0.08), b = new Line(sr * 0.08), D = [0.0113, 0.0197, 0.0311, 0.0437].map((x) => Math.floor(x * sr)), pa = D.map((d) => new Line(d + 8)), pb = D.map((d) => new Line(Math.floor(d * 1.13) + 8)), r = makeRng(31);
+      let l1 = 0, l2 = 0, r1 = 0, r2 = 0, t1 = 0, t2 = 0, w = 0, w2 = 0, hum = 0;
+      return (L, R, n, p) => {
+        const k = 1 - Math.exp((-TAU * 13000 * Math.pow(0.045, p.amount)) / sr), g = 1 + p.grit * 7, q = 0.35 + p.smear * 0.35, inv = 1 / Math.pow(g, 0.7);
+        for (let i = 0; i < n; i++) {
+          if (r() < 3.2 / sr) t1 = r() * 2 - 1; if (r() < 9 / sr) t2 = r() * 2 - 1;
+          w += (t1 - w) * 0.00005; w2 += (t2 - w2) * 0.0003;
+          const d = sr * (0.03 + p.drift * (w * 0.02 + w2 * 0.0012)); a.push(L[i]); b.push(R[i]);
+          let x = a.read(d), y = b.read(d * 0.97);
+          if (p.smear > 0) for (let j = 0; j < 4; j++) { const A = pa[j], B = pb[j], da = D[j], db2 = Math.floor(da * 1.13); let v = A.b[(A.w - da + 1) & A.m], u = x - v * q; A.push(u); x = v + u * q; v = B.b[(B.w - db2 + 1) & B.m]; u = y - v * q; B.push(u); y = v + u * q; }
+          x = softclip(x * g + p.grit * 0.12) * inv; y = softclip(y * g + p.grit * 0.12) * inv;
+          l1 += (x - l1) * k; l2 += (l1 - l2) * k; r1 += (y - r1) * k; r2 += (r1 - r2) * k; hum += ((l2 + r2) * 0.5 - hum) * 0.0008;
+          L[i] += (l2 - hum - L[i]) * p.mix; R[i] += (r2 - hum - R[i]) * p.mix;
+        }
+      };
+    },
+  },
+  reverse: {
+    label: 'Reverse', doc: 'plays the last slice backwards, for ghosts and inhales',
+    params: { time: num(1, 0.125, 4, 'beats', 'log'), mix: MIX(0.6) },
+    make(sr) {
+      const a = new Line(sr * 9), b = new Line(sr * 9);
+      return (L, R, n, p, ctx) => {
+        const len = clamp((p.time * 60 * sr) / ctx.bpm, 400, sr * 4), bs = ctx.bpm / 60 / sr;
+        for (let i = 0; i < n; i++) {
+          a.push(L[i]); b.push(R[i]);
+          const x = ((ctx.beat + (ctx.playing ? i * bs : 0)) / p.time) % 1, g = Math.min(1, x * 12, (1 - x) * 12), d = x * len * 2 + 2;
+          L[i] += (a.read(d) * g - L[i]) * p.mix; R[i] += (b.read(d) * g - R[i]) * p.mix;
+        }
+      };
+    },
+  },
+  grains: {
+    label: 'Grains', doc: 'shatters the sound into a cloud of small pieces, at the same pitch or shifted. freeze holds the moment',
+    params: { size: num(140, 20, 600, 'ms', 'log'), rate: num(16, 2, 60, '/s', 'log'), pitch: num(0, -24, 24, 'st'), scatter: num(0.4, 0, 1, '%', 'lin', 'how far back it reaches'), sparkle: num(0, 0, 1, '%', 'lin', 'some grains an octave up'), freeze: num(0, 0, 1, '', 'lin', 'above 0.5 holds'), mix: MIX(0.5) },
+    make(sr) {
+      const a = new Line(sr * 4), b = new Line(sr * 4), G = 20, on = new Float64Array(G), len = new Float64Array(G), pos = new Float64Array(G), inc = new Float64Array(G), pl = new Float64Array(G), pr = new Float64Array(G), r = makeRng(97); let next = 0;
+      return (L, R, n, p) => {
+        const hold = p.freeze > 0.5, st = Math.pow(2, p.pitch / 12), nrm = 0.9 / Math.sqrt(Math.max(1, (p.rate * p.size) / 1000));
+        for (let i = 0; i < n; i++) {
+          if (!hold) { a.push(L[i]); b.push(R[i]); }
+          if (--next <= 0) { next = (sr / p.rate) * (0.5 + r()); for (let g = 0; g < G; g++) if (on[g] <= 0) { len[g] = (p.size / 1000) * sr * (0.7 + 0.6 * r()); on[g] = len[g]; const sp = st * (r() < p.sparkle * 0.6 ? 2 : 1); inc[g] = (hold ? 0 : 1) - sp; pos[g] = Math.max(8, (sp - (hold ? 0 : 1)) * len[g] + 16) + r() * p.scatter * sr * 0.9; const pan = r() * 2 - 1; pl[g] = Math.min(1, 1 - pan); pr[g] = Math.min(1, 1 + pan); break; } }
+          let x = 0, y = 0;
+          for (let g = 0; g < G; g++) if (on[g] > 0) { const u = 1 - on[g] / len[g], w = Math.sin(Math.PI * u), q = clamp(pos[g], 1, sr * 3.9); x += a.read(q) * w * pl[g]; y += b.read(q) * w * pr[g]; pos[g] += inc[g]; on[g]--; }
+          L[i] += (x * nrm - L[i]) * p.mix; R[i] += (y * nrm - R[i]) * p.mix;
+        }
+      };
+    },
+  },
+  warp: {
+    label: 'Tape stop', doc: 'speed of the tape. Automate speed from 1 down to 0 and everything sinks to a halt; below 1 for a moment gives a stumble',
+    params: { speed: num(1, 0, 1, '%') },
+    make(sr) {
+      const a = new Line(sr * 12), b = new Line(sr * 12); let d = 2, g = 1, sp = 1;
+      return (L, R, n, p) => {
+        for (let i = 0; i < n; i++) {
+          a.push(L[i]); b.push(R[i]); sp += (p.speed - sp) * 0.001;
+          if (sp > 0.995 && d > 2.5) { g -= 0.002; if (g <= 0) { d = 2; g = 0; } } else { g = Math.min(1, g + 0.002); if (sp <= 0.995) d = Math.min(d + 1 - sp, sr * 11.8); }
+          const f = g * (sp < 0.12 ? sp / 0.12 : 1); L[i] = a.read(d) * f; R[i] = b.read(d) * f;
+        }
+      };
+    },
+  },
+  resonate: {
+    label: 'Resonate', doc: 'makes anything ring in a chord: put it on drums or noise and they start to sing',
+    params: { notes: text('F#2 C#3 A3 E4', 'pitches to ring'), decay: num(1.5, 0.05, 10, 's', 'log'), damp: num(0.35, 0, 0.95), mix: MIX(0.4) },
+    make(sr) {
+      const N = 6, ln = Array.from({ length: N * 2 }, () => new Line(sr / 25)), z = new Float64Array(N * 2); let key = '', fr = [];
+      return (L, R, n, p) => {
+        if (p.notes !== key) { key = p.notes; fr = String(key).trim().split(/[\s+,]+/).map(noteHz).filter((x) => x > 28).slice(0, N); }
+        const c = 1 - p.damp * 0.9, amp = 0.5 / Math.sqrt(fr.length || 1);
+        for (let i = 0; i < n; i++) {
+          let x = 0, y = 0;
+          for (let j = 0; j < fr.length; j++) { const f = fr[j], g = Math.pow(10, -3 / (f * p.decay)), A = ln[j * 2], B = ln[j * 2 + 1], dl = sr / f - (1 - c) / c; z[j * 2] += (A.read(dl) - z[j * 2]) * c; z[j * 2 + 1] += (B.read(dl * 1.002) - z[j * 2 + 1]) * c; A.push(L[i] * 0.4 + z[j * 2] * g); B.push(R[i] * 0.4 + z[j * 2 + 1] * g); x += z[j * 2]; y += z[j * 2 + 1]; }
+          L[i] += (x * amp - L[i]) * p.mix; R[i] += (y * amp - R[i]) * p.mix;
+        }
+        for (let j = 0; j < N * 2; j++) z[j] = tidy(z[j]);
+      };
+    },
+  },
+  dense: {
+    label: 'Density', doc: 'three-band squeeze that lifts everything quiet. Fullness and shine, hyped at 1',
+    params: { amount: num(0.4, 0, 1, '%'), low: num(0, -12, 12, 'dB'), mid: num(0, -12, 12, 'dB'), high: num(0, -12, 12, 'dB') },
+    make(sr) {
+      const kl = 1 - Math.exp((-TAU * 180) / sr), kh = 1 - Math.exp((-TAU * 2800) / sr), z = new Float64Array(8), e = [0, 0, 0], G = [1, 1, 1], at = 1 - Math.exp(-4 / (0.004 * sr)), re = 1 - Math.exp(-4 / (0.09 * sr)), bL = new Float32Array(BLOCK * 3), bR = new Float32Array(BLOCK * 3);
+      return (L, R, n, p) => {
+        for (let i = 0; i < n; i++) { z[0] += (L[i] - z[0]) * kl; z[1] += (z[0] - z[1]) * kl; z[2] += (R[i] - z[2]) * kl; z[3] += (z[2] - z[3]) * kl; const hl = L[i] - z[1], hr = R[i] - z[3]; z[4] += (hl - z[4]) * kh; z[5] += (hr - z[5]) * kh; bL[i] = z[1]; bR[i] = z[3]; bL[BLOCK + i] = z[4]; bR[BLOCK + i] = z[5]; bL[2 * BLOCK + i] = hl - z[4]; bR[2 * BLOCK + i] = hr - z[5]; }
+        for (let b = 0; b < 3; b++) {
+          const o = b * BLOCK, tr = b === 0 ? 0.22 : b === 1 ? 0.16 : 0.07, mk = db(b === 0 ? p.low : b === 1 ? p.mid : p.high);
+          for (let i = 0; i < n; i += 4) { let x = 0; for (let j = i; j < i + 4 && j < n; j++) x = Math.max(x, Math.abs(bL[o + j]), Math.abs(bR[o + j])); e[b] += (x - e[b]) * (x > e[b] ? at : re); const lv = Math.max(e[b], 1e-4), up = lv < tr ? Math.pow(tr / lv, 0.45) : Math.pow(tr / lv, 0.65), want = 1 + (Math.min(up, 5) - 1) * p.amount * (lv < 0.002 ? lv / 0.002 : 1); G[b] += (want - G[b]) * 0.05; const g = G[b] * mk; for (let j = i; j < i + 4 && j < n; j++) { bL[o + j] *= g; bR[o + j] *= g; } }
+        }
+        for (let i = 0; i < n; i++) { L[i] = bL[i] + bL[BLOCK + i] + bL[2 * BLOCK + i]; R[i] = bR[i] + bR[BLOCK + i] + bR[2 * BLOCK + i]; }
+      };
+    },
+  },
+  glitch: {
+    label: 'Glitch', doc: 'now and then repeats, reverses or drops a slice. Always the same way at the same place in the song',
+    params: { chance: num(0.25, 0, 1, '%'), slice: num(0.5, 0.0625, 2, 'beats', 'log'), mix: MIX(1) },
+    make(sr) {
+      const a = new Line(sr * 5), b = new Line(sr * 5); let cell = -1, kind = 0, g = 1;
+      return (L, R, n, p, ctx) => {
+        const len = Math.min(sr * 2, (p.slice * 60 * sr) / ctx.bpm), c = Math.floor(ctx.beat / p.slice + 1e-6);
+        if (c !== cell) { cell = c; const r = makeRng(c * 131 + 17); r(); r(); const x = r(); kind = x < p.chance ? 1 + Math.floor(r() * 4) : 0; }
+        const at0 = (ctx.beat / p.slice - c) * len;
+        for (let i = 0; i < n; i++) {
+          a.push(L[i]); b.push(R[i]); if (!kind) continue;
+          const at = Math.min(len, at0 + (ctx.playing ? i : 0)), q = kind === 1 ? len / 2 : kind === 2 ? len / 4 : len; let d;
+          if (kind <= 2) d = at < q ? 0 : at - (at % q); else if (kind === 3) d = at * 2; else d = 0;
+          const e = kind === 4 ? Math.max(0, 1 - at / (len * 0.3)) : Math.min(1, (at % q) / 80 + 0.02, (q - (at % q)) / 80); g += (e - g) * 0.3;
+          L[i] += (a.read(d) * g - L[i]) * p.mix; R[i] += (b.read(d) * g - R[i]) * p.mix;
         }
       };
     },
