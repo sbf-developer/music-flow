@@ -46,6 +46,8 @@ Open http://localhost:4321. For the text bar to answer, either set `ANTHROPIC_AP
 | / | jump to the text bar |
 | Knobs | drag up and down, Shift for fine, double-click to reset |
 
+Slowed, super slowed and sped up versions are under the tempo (to hear them live) and under Export.
+
 To use recordings, put WAV files in `songs/<song name>/` and use `sample(f/261.6, name='file')` in a patch.
 
 ## Command line
@@ -60,7 +62,7 @@ To use recordings, put WAV files in `songs/<song name>/` and use `sample(f/261.6
 
     studio/            the app, plain JavaScript, no build step
       engine/          sound engine: lang (patches), fx, sounds, song (format and edits), engine, ears
-      demos/           four example songs
+      demos/           example songs
       app, ai, host    state, talking to Claude, and where it runs
     cli/               server, command line, MCP server
     tests/             npm test

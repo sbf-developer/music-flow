@@ -1,5 +1,6 @@
 node_modules/
-songs/*
-!songs/.gitkeep
+songs/**/*.wav
+songs/*.wav
+songs/*.png
 *.tmp
 .DS_Store

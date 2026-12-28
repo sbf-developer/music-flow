@@ -208,9 +208,9 @@ export class Engine {
   cue() { // point every track at its next event
     for (const s of this.order) { let lo = 0, hi = s.ev.length; while (lo < hi) { const m = (lo + hi) >> 1; if (s.ev[m].beat < this.beat - 1e-9) lo = m + 1; else hi = m; } s.i = lo; }
   }
-  play(beat) { if (beat !== undefined) this.seek(beat); if (this.loop && (this.beat < this.loop[0] || this.beat >= this.loop[1])) this.seek(this.loop[0]); this.playing = true; }
+  play(beat) { if (beat !== undefined) this.seek(beat); if (this.loop && (this.beat < this.loop[0] || this.beat >= this.loop[1])) this.seek(this.loop[0]); this.playing = true; this.rest = null; }
   stop() { this.playing = false; this.releaseAll(); }
-  seek(beat) { this.beat = clamp(beat, 0, Math.max(0, this.total - 1e-6)); this.releaseAll(); this.cue(); }
+  seek(beat) { this.rest = null; this.beat = clamp(beat, 0, Math.max(0, this.total - 1e-6)); this.releaseAll(); this.cue(); }
   releaseAll() { for (const s of this.strips.values()) for (const p of s.players.values()) p.releaseAll(); }
   noteOn(track, note, vel = 0.8, pad) { return this.strips.get(track)?.trigger(pad ?? '', note, vel, Infinity, 0, (this.now * 7 + note) >>> 0); }
   noteOff(track, note, pad) { const s = this.strips.get(track); if (s) for (const [k, p] of s.players) if (pad === undefined || k === pad) for (const v of p.voices) if (v.held && v.end === Infinity && (v.note === note || p.base !== null || pad !== undefined)) v.release(); }
@@ -224,7 +224,7 @@ export class Engine {
         s.trigger(e.pad, e.note, e.vel, e.end, off, Math.imul(Math.round(e.beat * 960) + 1, 2654435761) ^ (e.note * 40503));
       }
     }
-    if (this.targets.length) this.applyMoves(this.beat);
+    if (this.targets.length) this.applyMoves(this.playing ? this.beat : this.rest ?? this.beat); // tails ring out at the final settings
     mL.fill(0); mR.fill(0);
     for (const b of this.busList || []) { b.L.fill(0); b.R.fill(0); }
     for (const s of this.order) {
@@ -260,7 +260,7 @@ export class Engine {
       this.beat += dB;
       const end = this.loop ? this.loop[1] : this.total;
       if (this.beat >= end - 1e-9) {
-        if (this.loop) { this.beat = this.loop[0] + Math.max(0, this.beat - end); this.releaseAll(); this.cue(); } else { this.stop(); this.beat = 0; this.ended = true; this.cue(); }
+        if (this.loop) { this.beat = this.loop[0] + Math.max(0, this.beat - end); this.releaseAll(); this.cue(); } else { this.stop(); this.rest = this.total - 1e-6; this.beat = 0; this.cue(); }
       }
     }
   }
@@ -307,12 +307,13 @@ export function levelsFor(song, samples) {
 
 /** Render a song, or beats from..to of it, to two Float32Arrays. */
 export function render(song, { sr = 44100, from = 0, to, tail = 2.5, samples = {}, only, tap, onProgress, onEngine } = {}) {
-  const e = new Engine(sr); e.samples = samples;
+  const er = sr / (song.speed || 1); // a slowed song is made at a higher rate and played back at the normal one
+  const e = new Engine(er); e.samples = samples;
   if (only) song = { ...song, tracks: song.tracks.map((t) => ({ ...t, solo: false, mute: !only.includes(t.id) })) };
   e.setSong(song, levelsFor(song, samples));
   to = Math.min(to ?? e.total, e.total);
   if (to < e.total) for (const s of e.order) s.ev = s.ev.filter((x) => x.beat < to - 1e-9);
-  const body = Math.round(((to - from) * 60 * sr) / song.bpm), N = body + Math.round(tail * sr), L = new Float32Array(N), R = new Float32Array(N);
+  const body = Math.round(((to - from) * 60 * er) / song.bpm), N = body + Math.round(tail * sr), L = new Float32Array(N), R = new Float32Array(N);
   e.tap = tap ?? null; onEngine?.(e); e.maxReduction = 0; e.play(from);
   for (let i = 0, k = 0; i < N; i += BLOCK, k++) {
     if (i >= body && e.playing) e.stop();

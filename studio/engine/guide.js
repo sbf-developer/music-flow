@@ -4,7 +4,7 @@ import { fxDocs } from './fx.js';
 import { soundDocs } from './sounds.js';
 
 export const SONG_DOC = `A song is one JSON document.
-{ "title", "bpm", "key": "F minor", "beats": 4 (per bar), "swing": 0–1, "swingOn": 16 or 8,
+{ "title", "bpm", "key": "F minor", "beats": 4 (per bar), "speed": 1 (tape speed: 0.84 = slowed, 0.74 = super slowed, 1.2 = sped up; bends pitch and tempo together), "swing": 0–1, "swingOn": 16 or 8,
   "tracks": [{ "id", "name", "color": 0–9, "sound", "vol": dB, "pan": −1..1, "mute", "solo", "human": 0–1 (loosens timing and velocity), "octave",
                "sends": { "<bus id>": 0–1 }, "fx": [{ "id", "type", ...controls }], "patterns": { "A": {...}, "B": {...} } }],
   "sections": [{ "id", "name", "bars", "play": { "<track id>": "A" or a chain "A A B" }, "moves": [{ "on": "bass.Bite", "points": [[bar, value], ...] }] }],

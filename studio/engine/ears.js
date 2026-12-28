@@ -74,7 +74,7 @@ export function harmony(song) {
 
 // ───────────────────────────── listening ─────────────────────────────
 export function listen(song, { from, to, samples, sr = 44100, onProgress, keepAudio } = {}) {
-  const tl = timeline(song), a = from ?? 0, z = Math.min(to ?? tl.beats, tl.beats), spb = (60 * sr) / song.bpm;
+  const tl = timeline(song), a = from ?? 0, z = Math.min(to ?? tl.beats, tl.beats), spb = (60 * sr) / song.bpm / (song.speed || 1);
   const T = new Map(), P = new Float64Array(N / 2);
   const tap = (id, L, R, n) => {
     if (id.startsWith('bus:')) return;

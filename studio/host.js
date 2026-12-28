@@ -1,9 +1,9 @@
 // Where the studio lives: a Claude artifact, your own computer (npm start), or a plain web page.
 // Each home offers the same five things: list, load, save, watch, ask.
-const DEMOS = ['harbour-lights', 'slow-tuesday', 'undertow', 'first-snow'];
+const DEMOS = ['kaltstart', 'harbour-lights', 'slow-tuesday', 'undertow', 'first-snow'];
 const wait = (p, ms) => Promise.race([p, new Promise((r) => setTimeout(() => r(null), ms))]);
 const demo = async (id) => { const r = await fetch(new URL(`./demos/${id}.json`, import.meta.url)); if (!r.ok) throw new Error('missing'); return r.json(); };
-const TITLES = { 'harbour-lights': 'Harbour Lights', 'slow-tuesday': 'Slow Tuesday', undertow: 'Undertow', 'first-snow': 'First Snow' };
+const TITLES = { kaltstart: 'Kaltstart', 'harbour-lights': 'Harbour Lights', 'slow-tuesday': 'Slow Tuesday', undertow: 'Undertow', 'first-snow': 'First Snow' };
 const withDemos = (list) => [...list, ...DEMOS.filter((d) => !list.some((x) => x.id === d)).map((id) => ({ id, title: TITLES[id], demo: true }))];
 
 export async function findHome() {

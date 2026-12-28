@@ -143,6 +143,7 @@ export function normalise(input) {
     swing: clamp(Number(s.swing) || 0, 0, 1),
   };
   if (s.swingOn === 8) song.swingOn = 8;
+  if (Number(s.speed) && Number(s.speed) !== 1) song.speed = clamp(Number(s.speed), 0.4, 2); // tape speed: pitch and tempo together
   if (s.notes) song.notes = String(s.notes).slice(0, 4000);
   const ids = new Set();
   const uniq = (raw, set) => { let id = slug(raw); while (set.has(id)) id = id.replace(/-?(\d*)$/, (_, d) => '-' + ((Number(d) || 1) + 1)); set.add(id); return id; };
@@ -326,6 +327,7 @@ export function describeChanges(a, b) {
   if (a.title !== b.title) out.push({ what: 'Song', text: `renamed to ${b.title}` });
   if (a.bpm !== b.bpm) out.push({ what: 'Song', text: `tempo ${a.bpm} to ${b.bpm}` });
   if (a.key !== b.key) out.push({ what: 'Song', text: `key ${b.key}` });
+  if ((a.speed || 1) !== (b.speed || 1)) out.push({ what: 'Song', text: `speed ${Math.round((b.speed || 1) * 100)}%` });
   if (a.swing !== b.swing) out.push({ what: 'Song', text: `swing ${Math.round(b.swing * 100)}%` });
   const A = by(a.tracks), B = by(b.tracks);
   for (const [id, t] of B) {

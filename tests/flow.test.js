@@ -59,3 +59,4 @@ test('asking: edits arrive live, mistakes go back once for repair', async () => 
   const out = await askClaude({ home: { ask: async (t, { onText }) => { asked.push(t.at(-1).content); const r = replies.shift(); onText(r); return r; } }, song, text: 'slower', sel: {}, beat: 0, history: [], onStatus() {}, onSay() {}, onSong() {} });
   assert.equal(out.song.bpm, 50); assert.equal(asked.length, 2); assert.match(asked[1], /no effect "nope"/); assert.equal(out.say, 'Slower and fixed.');
 });
+test('a slowed version is longer and lower', () => { const s = one('Chip lead', '0 A3 4 .8'), slow = { ...s, speed: 0.5 }, a = render(s, { tail: 0 }), b = render(slow, { tail: 0 }); assert.equal(b.L.length, a.L.length * 2); const z = (x) => { let n = 0; for (let i = 5001; i < 35000; i++) if (x[i - 1] < 0 && x[i] >= 0) n++; return n; }; assert.ok(Math.abs(z(a.L) / z(b.L) - 2) < 0.1); });

@@ -1,5 +1,5 @@
 // Sound output, plus the background worker that renders and listens.
-import { Engine, levelsFor } from './engine/engine.js';
+import { levelsFor } from './engine/engine.js';
 import { attach } from './engine/remote.js';
 
 export class Audio {
@@ -20,8 +20,8 @@ export class Audio {
       n.connect(ctx.destination); this.port = n.port; this.node = n; this.mode = 'worklet';
     } catch (err) { // older browsers and strict frames: run on the page itself, with a larger buffer
       console.info('Music Flow: audio runs on the page (' + err.message + ')');
-      const e = new Engine(ctx.sampleRate), ch = new MessageChannel(), tick = attach(e, ch.port2), n = ctx.createScriptProcessor(4096, 0, 2);
-      n.onaudioprocess = (ev) => { e.process(ev.outputBuffer.getChannelData(0), ev.outputBuffer.getChannelData(1)); tick(4096); };
+      const ch = new MessageChannel(), run = attach(ctx.sampleRate, ch.port2), n = ctx.createScriptProcessor(4096, 0, 2);
+      n.onaudioprocess = (ev) => { run(ev.outputBuffer.getChannelData(0), ev.outputBuffer.getChannelData(1)); };
       n.connect(ctx.destination); this.port = ch.port1; this.node = n; this.mode = 'page';
     }
     this.port.onmessage = ({ data }) => { this.state = data; this.at = performance.now(); this.onState?.(data); };

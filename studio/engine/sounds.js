@@ -51,6 +51,23 @@ export const SOUNDS = {
     s = pluck(f*(1+perc(0,.06)*.01), 1.6, .16+Bright*.25, pos=.3)
     body = s*1.1 + bp(s,95,.5) + bp(s,210,.6)*.6
     out = lp(body,900+Bright*2500,.05)*adsr(.004,1,1,.1) + bp(noise(),650,.5)*perc(0,.03)*.15*Finger`, { Bright: 0.3, Finger: 0.5 }, { mono: true, glide: 0.03 }),
+  'Jump kick': S('Bass', `
+    p = f*(1 + 1.3*perc(0,.16) + 5*perc(0,.032))
+    env = slew(clamp((.17+Tail*.24-t)/.05, 0, 1), .004)*(1.05-t*1.1)
+    body = sine(p)*env
+    grit = fold(body*(1.3+Dirt*1.6) + .22*env, 1.15)
+    one = drive(peak(hp(grit,95), 260+f, .25, 7), 5+Dirt*12)
+    two = drive(peak(peak(hp(one,150), 850, .25, 6), 3100, .15, 12), 5+Dirt*11)
+    crunch = lp(two, 12000)*(.7+.4*perc(0,.16))*env
+    tok = sine(380+3200*perc(0,.011))*perc(0,.028)*Tok*2 + hp(noise(),3000)*perc(0,.02)*Tok*1.6
+    sub = drive(sine(p)*env, 2.2)
+    out = clip(sub*.72 + crunch*(.55+Dirt*.5) + tok, 1.3)`, {Dirt: 0.5, Tok: 0.6, Tail: 0.35}, { mono: true }),
+  'Offbeat bass': S('Bass', `
+    env = adsr(.012,.12,.7,.045)
+    s = saw(f, voices=3, detune=13, spread=.25) + square(f*.998)*.6
+    flt = ladder(s, 160+f+Bright*1700+env*env*1500, .35, 2)
+    grit = drive(peak(hp(flt,70), 520, .3, 6), 2+Dirt*9)
+    out = (grit*.8 + sine(f)*.5)*env`, {Bright: 0.45, Dirt: 0.55}, { mono: true }),
 
   // ── keys ──
   'Grand piano': S('Keys', `out = piano(f, vel, .25+Bright*.75, .5+Sustain)`, { Bright: 0.55, Sustain: 0.6 }, { voices: 20 }),
@@ -117,6 +134,17 @@ export const SOUNDS = {
     s = saw(f*vib, voices=2, detune=6, spread=.3) + noise()*.05*Breath
     v = formant(s, Vowel*4+lfo(.31)*Move*1.2, 1+Size*.3-.15)
     out = lp(v*1.5+s*.05,6500)*adsr(.03,.2,.85,.16)`, { Vowel: 0.1, Move: 0.3, Breath: 0.4, Size: 0.5 }, { mono: true, glide: 0.07 }),
+  'Rust lead': S('Lead', `
+    p = f*(1 - perc(0,.055)*.07*Slide)
+    s = saw(p, voices=7, detune=9+Wide*24, spread=.95) + square(p*1.003)*.45 + saw(p*2, voices=3, detune=16, spread=.8)*.4
+    d = drive(hp(s,180), 2.5+Dirt*10)
+    env = adsr(.003,.22,.78,.1)
+    out = lp(peak(d, 2400, .2, 4), 700+Bright*9500+perc(0,.14)*2600, .1)*env`, {Bright: 0.65, Dirt: 0.5, Wide: 0.5, Slide: 0.6}, { voices: 8 }),
+  'Screech': S('Lead', `
+    tear = 1.5 + Tear*4.5*(.35 + perc(0,.4)*.65)
+    x = drive(sync(f, tear) + sync(f*1.006, tear)*.7, 5)
+    w = formant(x, 2.2+lfo(bps*2)*1.6, 1.25)
+    out = drive(w*2 + bp(x, 2600, .5)*.8, 3+Dirt*6)*adsr(.004,.1,.9,.05)`, {Tear: 0.55, Dirt: 0.5}, { mono: true, glide: 0.08 }),
 
   // ── pads and ensembles ──
   'Warm pad': S('Pad', `
