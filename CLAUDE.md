@@ -16,3 +16,4 @@ A music studio where songs are JSON documents. Two kinds of work happen here.
 - Never use eval or new Function. Songs are shared, so patches are parsed data.
 - The person's interface stays minimal: colour belongs to the tracks, everything else is quiet. Plain words, sentence case.
 - Run `npm test` before committing.
+- Commit and push as the repository owner (their name and GitHub noreply address), never as Claude.

@@ -2,6 +2,8 @@
 
 A music studio where the song is a document that you and Claude edit together. You say "make the bass dirtier" or "add a break before the drop", the song changes while it plays, and every knob, note and block stays yours to move.
 
+![The studio with a song playing: tracks and sections on top, the notes and knobs of the selected part below, and the bar for talking to Claude at the bottom](docs/screenshot.png)
+
 ## Run it
 
 Needs Node 20 or newer. There is nothing to install.
