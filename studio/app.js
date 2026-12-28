@@ -8,7 +8,7 @@ import { drawScore, drawShape, colorVar, isLight } from './score.js';
 import { drawDetail } from './panel.js';
 import { parseWav } from './engine/wav.js';
 import { hummed, beatboxed } from './engine/hum.js';
-import { formatNotes, resolveSound, useFlats } from './engine/song.js';
+import { formatNotes, resolveSound, useFlats, stable } from './engine/song.js';
 
 const app = (window.flow = {
   song: null, id: null, sel: { track: null, section: null, pattern: null, pad: null, master: false }, tab: 'notes', past: [], future: [], talk: [], audio: new Audio(), playing: false, looping: null, report: null,
@@ -150,7 +150,7 @@ const app = (window.flow = {
     const { song } = normalise(raw); app.sel.track = song.tracks[0]?.id || null; app.sel.section = song.sections[Math.min(1, song.sections.length - 1)]?.id; if (!song.tracks.length) app.sel.section = null;
     app.audio.seek(0); app.show(song); try { localStorage.setItem('music-flow:last', id); } catch { /* blocked */ }
     app.unwatch = app.home.watch(id, (s) => { // someone else changed it: Claude in a chat, Claude Code, or another window
-      const next = normalise(s).song; if (JSON.stringify(next) === JSON.stringify(app.song) || app.busy) return;
+      const next = normalise(s).song; if (stable(next) === stable(app.song) || app.busy) return;
       const ch = describeChanges(app.song, next); if (!ch.length) return; const before = app.song;
       app.past.push({ song: before, label: 'Outside change' }); app.future = []; app.show(next); app.talk.push({ ask: 'Changed from outside', say: 'The song was changed from outside this window.', changes: ch, before, after: JSON.stringify(app.song) }); app.drawReply();
     });

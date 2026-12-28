@@ -321,9 +321,12 @@ export function applyEdits(song, edits) {
   return { song: clean, problems: [...failed, ...problems] };
 }
 
+/** Text of a value that does not depend on the order of its keys. */
+export const stable = (v) => JSON.stringify(v, (_, x) => (isObj(x) ? Object.fromEntries(Object.keys(x).sort().map((k) => [k, x[k]])) : x));
+
 /** What changed between two songs, in words a person can scan. */
 export function describeChanges(a, b) {
-  const out = [], j = JSON.stringify, by = (l) => new Map(l.map((x) => [x.id, x]));
+  const out = [], j = stable, by = (l) => new Map(l.map((x) => [x.id, x]));
   if (a.title !== b.title) out.push({ what: 'Song', text: `renamed to ${b.title}` });
   if (a.bpm !== b.bpm) out.push({ what: 'Song', text: `tempo ${a.bpm} to ${b.bpm}` });
   if (a.key !== b.key) out.push({ what: 'Song', text: `key ${b.key}` });

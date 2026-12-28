@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { compile } from '../studio/engine/lang.js';
 import { SOUNDS } from '../studio/engine/sounds.js';
 import { FX } from '../studio/engine/fx.js';
-import { normalise, applyEdits, parseNotes, formatNotes, parseHits, timeline, describeChanges, toMidi, noteName } from '../studio/engine/song.js';
+import { normalise, applyEdits, parseNotes, formatNotes, parseHits, timeline, describeChanges, stable, toMidi, noteName } from '../studio/engine/song.js';
 import { render, toWav, measureLevel } from '../studio/engine/engine.js';
 import { parseWav } from '../studio/engine/wav.js';
 import { listen, chordName } from '../studio/engine/ears.js';
@@ -60,3 +60,4 @@ test('asking: edits arrive live, mistakes go back once for repair', async () => 
   assert.equal(out.song.bpm, 50); assert.equal(asked.length, 2); assert.match(asked[1], /no effect "nope"/); assert.equal(out.say, 'Slower and fixed.');
 });
 test('a slowed version is longer and lower', () => { const s = one('Chip lead', '0 A3 4 .8'), slow = { ...s, speed: 0.5 }, a = render(s, { tail: 0 }), b = render(slow, { tail: 0 }); assert.equal(b.L.length, a.L.length * 2); const z = (x) => { let n = 0; for (let i = 5001; i < 35000; i++) if (x[i - 1] < 0 && x[i] >= 0) n++; return n; }; assert.ok(Math.abs(z(a.L) / z(b.L) - 2) < 0.1); });
+test('key order alone is not a change', () => { const s = normalise(demos[0][1]).song, flip = (v) => (Array.isArray(v) ? v.map(flip) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).reverse().map(([k, x]) => [k, flip(x)])) : v); assert.equal(stable(flip(s)), stable(s)); assert.deepEqual(describeChanges(s, flip(s)), []); });
