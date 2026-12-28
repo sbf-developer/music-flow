@@ -1,0 +1,162 @@
+{
+  "title": "Slow Tuesday",
+  "bpm": 78,
+  "key": "Eb major",
+  "beats": 4,
+  "swing": 0.62,
+  "tracks": [
+    {
+      "id": "drums",
+      "name": "Drums",
+      "color": 7,
+      "sound": "Dusty kit",
+      "vol": 0,
+      "pan": 0,
+      "human": 0.55,
+      "sends": { "space":0.16 },
+      "fx": [
+        { "id":"comp","type":"comp","threshold":-20,"ratio":3,"attack":12,"release":120,"makeup":2.5 },
+        { "id":"lofi","type":"lofi","wow":0.05,"flutter":0,"crackle":0,"hiss":0,"age":0.45 },
+        { "id":"crush","type":"crush","bits":11,"rate":22000,"mix":0.4 }
+      ],
+      "patterns": {
+        "A": {
+          "bars": 2,
+          "hits": { "kick":"x......x..x.....x.....xx........","snare":"....x.......x.......x.......x..3","hat":"5.6.5.6.5.6.5.6.5.6.5.6.5.6.5.65" }
+        },
+        "B": {
+          "bars": 2,
+          "hits": {
+            "kick": "x......x..x.....x..x....x.......",
+            "snare": "....x..2....x.......x..2.2..x...",
+            "hat": "5.635.6.5.6.5.6.5.6.5.6.5.635.6.",
+            "openhat": "..............4.................",
+            "rim": "......................3........."
+          }
+        },
+        "C": { "bars":1,"hits":{"hat":"4.5.4.5.4.5.4.5.","rim":"............4..."} }
+      }
+    },
+    {
+      "id": "bass",
+      "name": "Upright bass",
+      "color": 4,
+      "sound": "Upright bass",
+      "vol": 0,
+      "pan": 0,
+      "human": 0.4,
+      "sends": {},
+      "fx": [
+        { "id":"eq","type":"eq","low":5,"lowAt":110,"mid":-3,"midAt":350,"highcut":3500 },
+        { "id":"comp","type":"comp","threshold":-20,"ratio":3,"makeup":3 }
+      ],
+      "patterns": {
+        "A": {
+          "bars": 4,
+          "notes": "0 F2 1.4 .8, 1.75 C2 .5 .6, 2.5 F2 .9 .7, 3.5 A2 .4 .55, 4 Bb1 1.6 .8, 6 F2 .7 .6, 7 D2 .75 .65, 8 Eb2 1.5 .8, 9.75 Bb1 .5 .6, 10.5 Eb2 1 .7, 11.5 D2 .4 .55, 12 C2 1.5 .8, 13.75 G2 .5 .6, 14.5 C2 .5 .65, 15.25 E2 .6 .6"
+        },
+        "B": {
+          "bars": 4,
+          "notes": "0 F2 1.4 .8, 1.75 C2 .5 .6, 2.5 F2 .9 .7, 4 G1 1.6 .8, 5.75 D2 .5 .6, 6.5 G2 1 .65, 8 C2 1.5 .8, 9.75 G2 .5 .6, 10.5 Bb2 1 .6, 12 A1 1.4 .8, 13.75 E2 .5 .55, 14.5 G2 1 .65"
+        }
+      }
+    },
+    {
+      "id": "keys",
+      "name": "Electric piano",
+      "color": 1,
+      "sound": { "use":"Electric piano","knobs":{"Bark":0.5,"Tine":0.5,"Wobble":0.5} },
+      "vol": -11,
+      "pan": 0,
+      "human": 0.45,
+      "sends": { "space":0.18 },
+      "fx": [
+        { "id":"chorus","type":"chorus","mix":0.35,"rate":0.4 },
+        { "id":"eq","type":"eq","lowcut":170,"mid":2.5,"midAt":1600 },
+        { "id":"lofi","type":"lofi","wow":0.35,"flutter":0.25,"crackle":0,"hiss":0,"age":0.5 }
+      ],
+      "patterns": {
+        "A": {
+          "bars": 4,
+          "notes": "0 Ab3+C4+Eb4+G4 2.3 0.62, 2.5 Ab3+C4+Eb4+G4 1.2 0.45, 4 Ab3+C4+D4+G4 1.4 0.6, 5.75 Ab3+C4+D4+G4 0.5 0.4, 6.75 Ab3+C4+D4+G4 1.1 0.5, 8 G3+Bb3+D4+F4 2.3 0.62, 10.5 G3+Bb3+D4+F4 1.2 0.45, 12 G3+Bb3+Eb4+D5 1.4 0.6, 13.75 G3+Bb3+Eb4+D5 0.5 0.4, 14.75 G3+Bb3+Eb4+D5 1.1 0.5"
+        },
+        "B": {
+          "bars": 4,
+          "notes": "0 Ab3+C4+Eb4+G4 2.3 0.62, 2.5 Ab3+C4+Eb4+G4 1.2 0.45, 4 Ab3+B3+D4+F4 1.4 0.6, 5.75 Ab3+B3+D4+F4 0.5 0.4, 6.75 Ab3+B3+D4+F4 1.1 0.5, 8 G3+Bb3+C4+Eb4 2.3 0.62, 10.5 G3+Bb3+C4+Eb4 1.2 0.45, 12 G3+Bb3+C#4+E4 1.4 0.6, 13.75 G3+Bb3+C#4+E4 0.5 0.4, 14.75 G3+Bb3+C#4+E4 1.1 0.5"
+        }
+      }
+    },
+    {
+      "id": "piano",
+      "name": "Felt piano",
+      "color": 3,
+      "sound": { "use":"Felt piano","knobs":{"Bright":0.5,"Mechanics":0.7,"Sustain":0.5} },
+      "vol": -4,
+      "pan": -0.12,
+      "human": 0.5,
+      "sends": { "space":0.3,"echo":0.14 },
+      "fx": [{"id":"eq","type":"eq","lowcut":200},{"id":"lofi","type":"lofi","wow":0.25,"flutter":0.2,"crackle":0,"hiss":0,"age":0.35}],
+      "patterns": {
+        "A": {
+          "bars": 4,
+          "notes": "1.5 G4 .5 .6, 2 Bb4 .5 .65, 2.5 C5 1.25 .75, 4.5 D5 .5 .7, 5 C5 .5 .6, 5.5 Bb4 1 .65, 7 G4 .75 .55, 8.5 F4 .5 .6, 9 G4 .5 .6, 9.5 Bb4 1.5 .7, 12 G4 .33 .55, 12.5 F4 .5 .55, 13 Eb4 2 .65"
+        },
+        "B": {
+          "bars": 4,
+          "notes": "0.5 C5 .5 .65, 1 Eb5 .75 .7, 2 G5 1.25 .75, 3.5 F5 .5 .6, 4 D5 .75 .65, 5 B4 .5 .55, 5.5 D5 1.5 .65, 8 Eb5 .5 .65, 8.5 C5 .5 .55, 9 Bb4 .5 .55, 9.5 G4 1.5 .6, 12.5 E4 .5 .55, 13 G4 .5 .6, 13.5 Bb4 .5 .6, 14 C#5 1.25 .65"
+        }
+      }
+    },
+    {
+      "id": "guitar",
+      "name": "Guitar",
+      "color": 2,
+      "sound": { "use":"Clean electric","knobs":{"Bright":0.3,"Dirt":0.1} },
+      "vol": -9,
+      "pan": 0.35,
+      "human": 0.5,
+      "sends": { "space":0.35,"echo":0.2 },
+      "fx": [],
+      "patterns": {
+        "A": {
+          "bars": 4,
+          "notes": "2.75 Eb5+G5 .3 .5, 3.5 D5+F5 .4 .45, 6.75 C5+Eb5 .3 .5, 7.5 Bb4+D5 .4 .45, 10.75 Bb4+D5 .3 .5, 11.5 C5+Eb5 .4 .45, 14.75 G4+Bb4 .8 .45"
+        }
+      }
+    },
+    { "id":"rain","name":"Rain","color":8,"sound":"Rain","vol":-16,"pan":0,"sends":{},"fx":[],"patterns":{"A":{"bars":4,"notes":"0 C3 16 .7"}} }
+  ],
+  "buses": [
+    { "id":"space","name":"Room","vol":0,"fx":[{"id":"reverb","type":"reverb","size":0.35,"decay":1.3,"damp":3800,"lowcut":250,"mix":1}] },
+    { "id":"echo","name":"Echo","vol":0,"fx":[{"id":"delay","type":"delay","time":0.75,"feedback":0.35,"tone":2200,"mix":1}] }
+  ],
+  "sections": [
+    {
+      "id": "intro",
+      "name": "Intro",
+      "bars": 4,
+      "play": { "rain":"A","keys":"A" },
+      "moves": [{"on":"master.fx.filter.cut","points":[[0,500],[3,1500],[4,16000]]}]
+    },
+    { "id":"verse","name":"Verse","bars":8,"play":{"rain":"A","keys":"A","drums":"A","bass":"A","piano":"A"} },
+    { "id":"turn","name":"Turn","bars":8,"play":{"rain":"A","keys":"B","drums":"B","bass":"B","piano":"B","guitar":"A"} },
+    { "id":"breather","name":"Breather","bars":4,"play":{"rain":"A","keys":"A","drums":"C","piano":"A"} },
+    { "id":"verse-2","name":"Verse 2","bars":8,"play":{"rain":"A","keys":"A","drums":"B","bass":"A","piano":"A","guitar":"A"} },
+    {
+      "id": "outro",
+      "name": "Outro",
+      "bars": 4,
+      "play": { "rain":"A","keys":"A","piano":"A" },
+      "moves": [{"on":"master.fx.filter.cut","points":[[0,16000],[4,450]]},{"on":"master.vol","points":[[0,5],[2.5,5],[4,-20]]}]
+    }
+  ],
+  "master": {
+    "vol": 5,
+    "fx": [
+      { "id":"drive","type":"drive","kind":"tape","amount":4,"tone":11000,"mix":0.6 },
+      { "id":"filter","type":"filter","mode":"lp","cut":16000,"res":0.1 },
+      { "id":"lofi","type":"lofi","wow":0.1,"flutter":0.1,"crackle":0.3,"hiss":0.25,"age":0.25 },
+      { "id":"comp","type":"comp","threshold":-16,"ratio":2,"attack":25,"release":200,"makeup":2 }
+    ]
+  }
+}

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Music Flow</title>
+<meta name="claude:search" content="A music studio where you make songs by talking to Claude. Tracks, sections, drum grids, a piano roll, knobs and effects sit on one screen, and a text bar changes any of it: add a break, make the bass dirtier, write a whole song in a style. A DAW, sequencer and synthesizer in the browser, white with bold colour blocks.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect y='3' width='20' height='7' fill='%23e2452c'/%3E%3Crect x='8' y='12.5' width='24' height='7' fill='%232f5bd0'/%3E%3Crect x='3' y='22' width='15' height='7' fill='%23f0a21c'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<claude-header class="top">
+  <button id="songs" class="title" aria-haspopup="dialog"><span id="title">Music Flow</span><svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>
+  <div class="transport">
+    <button id="rewind" class="icon" aria-label="Back to start"><svg viewBox="0 0 16 16"><path d="M3 3v10M13 3L6 8l7 5z"/></svg></button>
+    <button id="play" class="play" aria-label="Play"><svg viewBox="0 0 16 16" class="i-play"><path d="M4 2.5v11L13.5 8z"/></svg><svg viewBox="0 0 16 16" class="i-stop"><path d="M4 3h3v10H4zM9 3h3v10H9z"/></svg></button>
+    <button id="loop" class="icon" aria-pressed="false" aria-label="Loop the selected section"><svg viewBox="0 0 16 16"><path d="M11 1.5L13.5 4 11 6.5M13 4H5a3 3 0 0 0-3 3v1M5 14.5L2.5 12 5 9.5M3 12h8a3 3 0 0 0 3-3V8"/></svg></button>
+    <output id="clock">1.1</output>
+  </div>
+  <div class="facts"><button id="bpm"></button><button id="key"></button></div>
+  <div class="tools">
+    <button id="undo" class="icon" aria-label="Undo"><svg viewBox="0 0 16 16"><path d="M5.5 2.5L2.5 5.5l3 3M3 5.5h6.5a4 4 0 0 1 0 8H6"/></svg></button>
+    <button id="redo" class="icon" aria-label="Redo"><svg viewBox="0 0 16 16"><path d="M10.5 2.5l3 3-3 3M13 5.5H6.5a4 4 0 0 0 0 8H10"/></svg></button>
+    <button id="export">Export</button>
+  </div>
+</claude-header>
+<main>
+  <section id="score" class="score" aria-label="Arrangement"></section>
+  <section id="detail" class="detail" aria-label="Selected part"></section>
+</main>
+<footer id="ask" class="ask">
+  <div id="reply" class="reply" hidden aria-live="polite"></div>
+  <form id="askform">
+    <button type="button" id="point" class="point" aria-label="What Claude looks at"></button>
+    <textarea id="askbox" rows="1" placeholder="Tell Claude what to change" aria-label="Tell Claude what to change"></textarea>
+    <button type="button" id="mic" class="icon" aria-label="Speak" hidden><svg viewBox="0 0 16 16"><path d="M8 1.5a2 2 0 0 1 2 2v4a2 2 0 0 1-4 0v-4a2 2 0 0 1 2-2zM3.5 7.5a4.5 4.5 0 0 0 9 0M8 12v2.5"/></svg></button>
+    <button id="send" class="send">Send</button>
+  </form>
+</footer>
+<div id="pop" class="pop" hidden></div>
+<div id="toast" class="toast" role="status" hidden></div>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

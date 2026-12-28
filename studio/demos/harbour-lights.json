@@ -1,0 +1,247 @@
+{
+  "title": "Harbour Lights",
+  "bpm": 122,
+  "key": "F minor",
+  "beats": 4,
+  "swing": 0.18,
+  "tracks": [
+    {
+      "id": "drums",
+      "name": "Drums",
+      "color": 0,
+      "sound": { "use":"House kit","kit":{"kick":{"use":"Punch kick","vol":-3,"knobs":{"Drive":0.35,"Tune":0.4,"Click":0.65}}} },
+      "vol": -3,
+      "pan": 0,
+      "human": 0.15,
+      "sends": { "space":0.07 },
+      "fx": [{"id":"comp","type":"comp","threshold":-16,"ratio":2.5,"attack":18,"release":90,"makeup":1.5}],
+      "patterns": {
+        "A": { "bars":2,"hits":{"kick":"x...x...x...x...x...x...x...x...","hat":"..5...5...5...5...5...5...5...55"} },
+        "G": {
+          "bars": 2,
+          "hits": { "kick":"x...x...x...x...x...x...x...x..4","clap":"....x.......x.......x.......x...","openhat":"..x...x...x...x...x...x...x...x." }
+        },
+        "B": {
+          "bars": 2,
+          "hits": {
+            "kick": "x...x...x...x...x...x...x...x..4",
+            "clap": "....x.......x.......x.......x...",
+            "openhat": "..x...x...x...x...x...x...x...x.",
+            "shaker": "3636363636363636363636363636363r",
+            "conga": "...5..4....5.......5..4..5.3...."
+          }
+        },
+        "D": {
+          "bars": 2,
+          "hits": {
+            "kick": "x...x...x...x...x...x...x...x..4",
+            "clap": "....x.......x.......x.......x...",
+            "openhat": "..x...x...x...x...x...x...x...x.",
+            "ride": "x.6.x.6.x.6.x.6.x.6.x.6.x.6.x.6.",
+            "shaker": "4747474747474747474747474747474r",
+            "conga": "...5..4....5.......5..4..5.3...."
+          }
+        },
+        "F": {
+          "bars": 2,
+          "hits": {
+            "kick": "x...x...x...x...x...x...........",
+            "clap": "....x.......x.......x...x.x.xxxx",
+            "openhat": "..x...x...x...x...x...x.........",
+            "shaker": "36363636363636363636363636363636",
+            "tom": "........................x..x..x."
+          }
+        },
+        "C": { "bars":1,"hits":{"shaker":"3.363.363.363.36","rim":"...4..3....4...."} }
+      }
+    },
+    {
+      "id": "bass",
+      "name": "Bass",
+      "color": 4,
+      "sound": { "use":"Round bass","knobs":{"Bite":0.35,"Bright":0.35} },
+      "vol": -5,
+      "pan": 0,
+      "sends": {},
+      "fx": [{"id":"duck","type":"duck","by":"drums.kick","depth":0.55,"release":0.35},{"id":"width","type":"width","width":0.6,"mono":150}],
+      "patterns": {
+        "A": {
+          "bars": 4,
+          "notes": "0 F1 0.45 0.9, 0.75 F1 0.3 0.7, 1.5 F2 0.25 0.75, 2.25 F1 0.4 0.8, 3 C2 0.3 0.7, 3.5 F2 0.25 0.65, 4 Db2 0.45 0.9, 4.75 Db2 0.3 0.7, 5.5 Db3 0.25 0.75, 6.25 Db2 0.4 0.8, 7 Ab2 0.3 0.7, 7.5 Db3 0.25 0.65, 8 Ab1 0.45 0.9, 8.75 Ab1 0.3 0.7, 9.5 Ab2 0.25 0.75, 10.25 Ab1 0.4 0.8, 11 Eb2 0.3 0.7, 11.5 Ab2 0.25 0.65, 12 Eb2 0.45 0.9, 12.75 Eb2 0.3 0.7, 13.5 Eb3 0.25 0.75, 14.25 Eb2 0.4 0.8, 15 Bb2 0.3 0.7, 15.5 Eb3 0.25 0.65"
+        },
+        "B": { "bars":4,"notes":"0 F1 3.8 .8, 4 Db2 3.8 .8, 8 Ab1 3.8 .8, 12 Eb2 3.8 .8" }
+      }
+    },
+    {
+      "id": "chords",
+      "name": "Chords",
+      "color": 5,
+      "sound": { "use":"House stab","knobs":{"Bright":0.55,"Bite":0.6,"Length":0.35} },
+      "vol": -8,
+      "pan": 0,
+      "sends": { "space":0.28,"echo":0.16 },
+      "fx": [
+        { "id":"filter","type":"filter","cut":9000,"res":0.2 },
+        { "id":"eq","type":"eq","lowcut":180,"high":3,"highAt":3000 },
+        { "id":"duck","type":"duck","by":"drums.kick","depth":0.6,"release":0.5 },
+        { "id":"chorus","type":"chorus","mix":0.4 }
+      ],
+      "patterns": {
+        "A": {
+          "bars": 4,
+          "notes": "0 Ab3+C4+Eb4+G4 0.4 0.8, 0.75 Ab3+C4+Eb4+G4 0.3 0.55, 1.5 Ab3+C4+Eb4+G4 0.5 0.75, 2.75 Ab3+C4+Eb4+G4 0.25 0.6, 3.5 Ab3+C4+Eb4+G4 0.35 0.5, 4 Ab3+C4+Eb4+F4 0.4 0.8, 4.75 Ab3+C4+Eb4+F4 0.3 0.55, 5.5 Ab3+C4+Eb4+F4 0.5 0.75, 6.75 Ab3+C4+Eb4+F4 0.25 0.6, 7.5 Ab3+C4+Eb4+F4 0.35 0.5, 8 G3+C4+Eb4+G4 0.4 0.8, 8.75 G3+C4+Eb4+G4 0.3 0.55, 9.5 G3+C4+Eb4+G4 0.5 0.75, 10.75 G3+C4+Eb4+G4 0.25 0.6, 11.5 G3+C4+Eb4+G4 0.35 0.5, 12 G3+Bb3+Db4+F4 0.4 0.8, 12.75 G3+Bb3+Db4+F4 0.3 0.55, 13.5 G3+Bb3+Db4+F4 0.5 0.75, 14.75 G3+Bb3+Db4+F4 0.25 0.6, 15.5 G3+Bb3+Db4+F4 0.35 0.5"
+        },
+        "B": {
+          "bars": 4,
+          "notes": "0 Ab3+C4+Eb4+G4 0.4 0.8, 1.5 Ab3+C4+Eb4+G4 0.4 0.7, 2.75 Ab3+C4+Eb4+G4 0.25 0.55, 4 Ab3+C4+Eb4+F4 0.4 0.8, 5.5 Ab3+C4+Eb4+F4 0.4 0.7, 6.75 Ab3+C4+Eb4+F4 0.25 0.55, 8 G3+C4+Eb4+G4 0.4 0.8, 9.5 G3+C4+Eb4+G4 0.4 0.7, 10.75 G3+C4+Eb4+G4 0.25 0.55, 12 G3+Bb3+Db4+F4 0.4 0.8, 13.5 G3+Bb3+Db4+F4 0.4 0.7, 14.75 G3+Bb3+Db4+F4 0.25 0.55"
+        }
+      }
+    },
+    {
+      "id": "pad",
+      "name": "Pad",
+      "color": 3,
+      "sound": { "use":"Warm pad","knobs":{"Bright":0.32,"Attack":0.35} },
+      "vol": -15,
+      "pan": 0,
+      "sends": { "space":0.4 },
+      "fx": [{"id":"eq","type":"eq","lowcut":220},{"id":"duck","type":"duck","by":"drums.kick","depth":0.75,"release":0.7}],
+      "patterns": { "A":{"bars":4,"notes":"0 F3+C4+G4+Ab4 3.9 0.6, 4 Db3+Ab3+F4+C5 3.9 0.6, 8 Ab3+Eb4+G4+C5 3.9 0.6, 12 Eb3+Bb3+F4+Db5 3.9 0.6"} }
+    },
+    {
+      "id": "pluck",
+      "name": "Pluck",
+      "color": 1,
+      "sound": { "use":"Soft pluck","knobs":{"Bright":0.65,"Length":0.3} },
+      "vol": -9,
+      "pan": 0.12,
+      "human": 0.2,
+      "sends": { "space":0.25,"echo":0.4 },
+      "fx": [{"id":"eq","type":"eq","lowcut":260,"high":2}],
+      "patterns": {
+        "A": {
+          "bars": 4,
+          "notes": "0 F4 .25 0.8, 0.75 C5 .25 0.5, 1.5 G4 .25 0.65, 2 Eb5 .25 0.75, 2.75 C5 .25 0.5, 3.25 Ab4 .25 0.6, 3.5 F4 .25 0.55, 4 F4 .25 0.8, 4.75 C5 .25 0.5, 5.5 Ab4 .25 0.65, 6 Eb5 .25 0.75, 6.75 C5 .25 0.5, 7.25 F5 .25 0.6, 7.5 F4 .25 0.55, 8 Eb4 .25 0.8, 8.75 C5 .25 0.5, 9.5 G4 .25 0.65, 10 Bb4 .25 0.75, 10.75 C5 .25 0.5, 11.25 Eb5 .25 0.6, 11.5 Eb4 .25 0.55, 12 Db5 .25 0.8, 12.75 Bb4 .25 0.5, 13.5 F4 .25 0.65, 14 Ab4 .25 0.75, 14.75 Bb4 .25 0.5, 15.25 G4 .25 0.6, 15.5 Db5 .25 0.55"
+        }
+      }
+    },
+    {
+      "id": "lead",
+      "name": "Voice",
+      "color": 6,
+      "sound": { "use":"Voice lead","knobs":{"Vowel":0.12,"Move":0.35,"Breath":0.7,"Size":0.55} },
+      "vol": -6,
+      "pan": 0,
+      "sends": { "space":0.4,"echo":0.3 },
+      "fx": [{"id":"eq","type":"eq","lowcut":240,"high":4,"highAt":3000}],
+      "patterns": {
+        "A": {
+          "bars": 4,
+          "notes": "0 C5 1.5 .8, 1.5 Eb5 .5 .7, 2 G5 1.75 .85, 4 F5 1 .75, 5 Eb5 .75 .7, 6 C5 1.75 .75, 8 Bb4 1.5 .75, 9.5 C5 .5 .7, 10 Eb5 2 .8, 12.5 F5 .5 .7, 13 Eb5 .5 .65, 13.5 Db5 .75 .7, 14.5 Bb4 1.25 .7"
+        }
+      }
+    },
+    {
+      "id": "lift",
+      "name": "Lift",
+      "color": 2,
+      "sound": { "use":"Supersaw","knobs":{"Bright":0.62,"Wide":0.6,"Soft":0.12} },
+      "vol": -9,
+      "pan": 0,
+      "sends": { "space":0.3 },
+      "fx": [
+        { "id":"eq","type":"eq","lowcut":320 },
+        { "id":"duck","type":"duck","by":"drums.kick","depth":0.7,"release":0.6 },
+        { "id":"width","type":"width","width":1.3,"mono":200 }
+      ],
+      "patterns": {
+        "A": {
+          "bars": 4,
+          "notes": "0 C5+Eb5+G5 2.4 0.7, 2.75 C5+Eb5+G5 1.2 0.6, 4 C5+F5+Ab5 2.4 0.7, 6.75 C5+F5+Ab5 1.2 0.6, 8 C5+Eb5+G5 2.4 0.7, 10.75 C5+Eb5+G5 1.2 0.6, 12 Bb4+Db5+F5 2.4 0.7, 14.75 Bb4+Db5+F5 1.2 0.6"
+        }
+      }
+    },
+    {
+      "id": "riser",
+      "name": "Riser",
+      "color": 8,
+      "sound": { "use":"Riser","knobs":{"Length":0.93,"Tone":0.3} },
+      "vol": -17,
+      "pan": 0,
+      "sends": { "space":0.3 },
+      "fx": [],
+      "patterns": { "A":{"bars":8,"notes":"0 C3 31.9 .8"} }
+    },
+    {
+      "id": "hit",
+      "name": "Impact",
+      "color": 8,
+      "sound": "Impact",
+      "vol": -10,
+      "pan": 0,
+      "sends": { "space":0.4 },
+      "fx": [],
+      "patterns": { "A":{"bars":8,"notes":"0 C3 4 .8"} }
+    }
+  ],
+  "buses": [
+    { "id":"space","name":"Space","vol":0,"fx":[{"id":"reverb","type":"reverb","size":0.7,"decay":2.6,"damp":6500,"lowcut":260,"mix":1}] },
+    { "id":"echo","name":"Echo","vol":-2,"fx":[{"id":"delay","type":"delay","time":0.75,"feedback":0.45,"tone":3800,"lowcut":350,"mix":1}] }
+  ],
+  "sections": [
+    {
+      "id": "intro",
+      "name": "Intro",
+      "bars": 8,
+      "play": { "drums":"A","chords":"B","pad":"A" },
+      "moves": [{"on":"chords.fx.filter.cut","points":[[0,320],[8,1800]]}]
+    },
+    {
+      "id": "groove",
+      "name": "Groove",
+      "bars": 16,
+      "play": { "drums":"G G G G B B B F","bass":"A","chords":"A","pad":"A" },
+      "moves": [{"on":"chords.fx.filter.cut","points":[[0,1200],[16,7000]]},{"on":"bass.Bite","points":[[0,0.2],[16,0.45]]}]
+    },
+    {
+      "id": "break",
+      "name": "Break",
+      "bars": 8,
+      "play": { "drums":"C","pad":"A","pluck":"A","lead":"A","bass":"B","hit":"A" },
+      "moves": [{"on":"pad.vol","points":[[0,-13],[8,-11]]}]
+    },
+    {
+      "id": "build",
+      "name": "Build",
+      "bars": 8,
+      "play": { "drums":"A A A F","pluck":"A","chords":"A","pad":"A","riser":"A" },
+      "moves": [
+        { "on":"chords.fx.filter.cut","points":[[0,700],[8,9000]] },
+        { "on":"pluck.Bright","points":[[0,0.4],[8,0.75]] },
+        { "on":"drums.vol","points":[[0,-5],[8,-3]] }
+      ]
+    },
+    {
+      "id": "drop",
+      "name": "Drop",
+      "bars": 16,
+      "play": { "drums":"D D D D D D D F","bass":"A","chords":"A","pad":"A","pluck":"A","lead":"A","lift":"A","hit":"A" },
+      "moves": [{"on":"bass.Bite","points":[[0,0.5],[16,0.6]]}]
+    },
+    {
+      "id": "outro",
+      "name": "Outro",
+      "bars": 8,
+      "play": { "drums":"A","bass":"A","chords":"B","pad":"A" },
+      "moves": [{"on":"chords.fx.filter.cut","points":[[0,3500],[8,300]]},{"on":"master.vol","points":[[0,4.5],[6,4.5],[8,-14]]}]
+    }
+  ],
+  "master": {
+    "vol": 4.5,
+    "fx": [
+      { "id":"comp","type":"comp","threshold":-14,"ratio":1.8,"attack":30,"release":180,"makeup":1 },
+      { "id":"eq","type":"eq","high":1.5,"highAt":3500 },
+      { "id":"drive","type":"drive","kind":"tape","amount":3,"tone":18000,"mix":0.7 }
+    ]
+  }
+}

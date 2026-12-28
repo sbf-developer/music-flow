@@ -1,0 +1,228 @@
+{
+  "title": "Undertow",
+  "bpm": 174,
+  "key": "E minor",
+  "beats": 4,
+  "swing": 0,
+  "tracks": [
+    {
+      "id": "drums",
+      "name": "Break",
+      "color": 0,
+      "sound": {
+        "use": "Room kit",
+        "kit": {
+          "kick": { "use":"Punch kick","knobs":{"Tune":0.55,"Drive":0.45,"Click":0.6} },
+          "snare": { "use":"Room snare","vol":-1,"knobs":{"Tune":0.55,"Snap":0.75,"Length":0.3} },
+          "shaker": { "use":"Shaker","vol":-15,"pan":-0.3 }
+        }
+      },
+      "vol": -2,
+      "pan": 0,
+      "human": 0.2,
+      "sends": { "space":0.07 },
+      "fx": [
+        { "id":"punch","type":"punch","attack":3,"tail":0 },
+        { "id":"comp","type":"comp","threshold":-14,"ratio":4,"attack":6,"release":60,"makeup":3 },
+        { "id":"drive","type":"drive","kind":"tape","amount":5,"mix":0.5 },
+        { "id":"stutter","type":"stutter","on":0,"slice":0.25 }
+      ],
+      "patterns": {
+        "A": {
+          "bars": 2,
+          "hits": {
+            "kick": "x.........x.....x.....x...x.....",
+            "snare": "....x.......x.......x.......x...",
+            "ghost": ".......4.4.....5.......4.4.4...5",
+            "hat": "6.5.6.5.6.5.6.5.6.5.6.5.6.5.6.5.",
+            "ride": "x...5...x...5...x...5...x...5...",
+            "shaker": "35353535353535353535353535353535"
+          }
+        },
+        "B": {
+          "bars": 2,
+          "hits": {
+            "kick": "x.........x.....x..x......x.....",
+            "snare": "....x.......x.......x.......x.xx",
+            "ghost": "..4....4.4.....5..4....4.4...4..",
+            "hat": "6.5.6.5.6.5.6.5.6.5.6.5.6.5.6.5.",
+            "ride": "x...5...x...5...x...5...x...5...",
+            "shaker": "35353535353535353535353535353535"
+          }
+        },
+        "H": {
+          "bars": 2,
+          "hits": { "hat":"5...5...5...5...5...5...5...5...","shaker":"3535353535353535353535353535353r","rim":"........4...............4.....4." }
+        },
+        "R": {
+          "bars": 4,
+          "hits": {
+            "snare": "5.......5.......5.......5.......5...5...5...5...6.6.6.6.7r7r8r8r",
+            "kick": "x.......x.......x.......x.......x...x...x...x...x..............."
+          }
+        },
+        "D": {
+          "bars": 16,
+          "hits": {
+            "crash": "x..............................................................................................................................................................................................................................................................."
+          }
+        }
+      }
+    },
+    {
+      "id": "reese",
+      "name": "Reese",
+      "color": 4,
+      "sound": { "use":"Reese bass","knobs":{"Growl":0.6,"Bright":0.6,"Movement":0.7} },
+      "vol": -1,
+      "pan": 0,
+      "sends": {},
+      "fx": [
+        { "id":"drive","type":"drive","kind":"tube","amount":8,"tone":6000,"mix":0.6 },
+        { "id":"filter","type":"filter","cut":6000,"res":0.15 },
+        { "id":"duck","type":"duck","by":"drums.kick","depth":0.6,"release":0.4 },
+        { "id":"width","type":"width","width":1.4,"mono":180 }
+      ],
+      "patterns": {
+        "A": {
+          "bars": 4,
+          "notes": "0 E1 2.4 .9, 2.5 E1 .4 .7, 3 G1 .9 .8, 4 C2 2.9 .9, 7 B1 .9 .8, 8 A1 2.4 .9, 10.5 A1 .4 .7, 11 E2 .9 .8, 12 B1 1.9 .9, 14 D2 .9 .8, 15 F#1 .9 .8"
+        },
+        "B": {
+          "bars": 4,
+          "notes": "0 E1 1.4 .9, 1.5 E2 .4 .7, 2.5 E1 .4 .8, 3 G1 .9 .8, 4 C2 1.4 .9, 5.5 C3 .4 .7, 6.5 C2 .4 .8, 7 B1 .9 .8, 8 A1 1.4 .9, 9.5 A2 .4 .7, 10.5 A1 .4 .8, 11 E2 .9 .8, 12 B1 1.4 .9, 13.5 B2 .4 .7, 14 D2 .9 .8, 15 F#1 .9 .8"
+        }
+      }
+    },
+    {
+      "id": "pad",
+      "name": "Glass pad",
+      "color": 3,
+      "sound": { "use":"Glass pad","knobs":{"Attack":0.2,"Shine":0.35,"Release":0.35} },
+      "vol": -13,
+      "pan": 0,
+      "sends": { "space":0.4 },
+      "fx": [
+        { "id":"eq","type":"eq","lowcut":260 },
+        { "id":"phaser","type":"phaser","rate":16,"mix":0.35 },
+        { "id":"duck","type":"duck","by":"drums.kick","depth":0.4,"release":0.5 }
+      ],
+      "patterns": { "A":{"bars":8,"notes":"0 G3+B3+D4+F#4 7.8 0.6, 8 G3+B3+C4+E4 7.8 0.6, 16 G3+A3+C4+E4 7.8 0.6, 24 F#3+A3+B3+D4 7.8 0.6"} }
+    },
+    {
+      "id": "choir",
+      "name": "Choir",
+      "color": 6,
+      "sound": { "use":"Choir","knobs":{"Vowel":0.02,"Breath":0.5,"Attack":0.25} },
+      "vol": -5,
+      "pan": 0,
+      "sends": { "space":0.5 },
+      "fx": [{"id":"eq","type":"eq","lowcut":240}],
+      "patterns": { "A":{"bars":8,"notes":"0 B4 6 .7, 6 D5 2 .7, 8 C5 5 .7, 13 B4 3 .65, 16 A4 6 .7, 22 G4 2 .65, 24 F#4 7.5 .7"} }
+    },
+    {
+      "id": "keys",
+      "name": "Bells",
+      "color": 1,
+      "sound": { "use":"FM bell","knobs":{"Shine":0.5,"Long":0.35} },
+      "vol": -10,
+      "pan": -0.15,
+      "human": 0.15,
+      "sends": { "space":0.35,"echo":0.45 },
+      "fx": [{"id":"eq","type":"eq","lowcut":350}],
+      "patterns": {
+        "A": {
+          "bars": 4,
+          "notes": "0 E5 .5 .7, 1.5 B4 .5 .55, 2.5 F#5 .5 .65, 4 E5 .5 .7, 5.5 G5 .5 .6, 6.5 D5 .5 .6, 8 C5 .5 .7, 9.5 E5 .5 .55, 10.5 B4 .5 .6, 12 D5 .5 .7, 13.5 A4 .5 .55, 14.5 F#4 1 .6"
+        }
+      }
+    },
+    {
+      "id": "stab",
+      "name": "Stab",
+      "color": 5,
+      "sound": { "use":"Supersaw","knobs":{"Bright":0.6,"Wide":0.5,"Soft":0.05} },
+      "vol": -9,
+      "pan": 0,
+      "sends": { "space":0.35,"echo":0.3 },
+      "fx": [{"id":"eq","type":"eq","lowcut":300},{"id":"duck","type":"duck","by":"drums.snare","depth":0.3,"release":0.3}],
+      "patterns": {
+        "A": {
+          "bars": 4,
+          "notes": "1.5 E4+G4+B4+D5 .4 .7, 3.25 E4+G4+B4+D5 .3 .5, 5.5 E4+G4+B4+C5 .4 .7, 9.5 E4+G4+A4+C5 .4 .7, 11.25 E4+G4+A4+C5 .3 .5, 13.5 D4+F#4+A4+B4 .9 .7"
+        }
+      }
+    },
+    {
+      "id": "riser",
+      "name": "Riser",
+      "color": 8,
+      "sound": { "use":"Riser","knobs":{"Length":0.32,"Tone":0.5} },
+      "vol": -12,
+      "pan": 0,
+      "sends": { "space":0.3 },
+      "fx": [],
+      "patterns": { "A":{"bars":8,"notes":"16 C3 15.8 .8"} }
+    },
+    {
+      "id": "hit",
+      "name": "Impact",
+      "color": 8,
+      "sound": "Impact",
+      "vol": -9,
+      "pan": 0,
+      "sends": { "space":0.3 },
+      "fx": [],
+      "patterns": { "A":{"bars":16,"notes":"0 C3 4 .8"} }
+    }
+  ],
+  "buses": [
+    { "id":"space","name":"Space","vol":0,"fx":[{"id":"reverb","type":"reverb","size":0.8,"decay":3.2,"damp":7000,"lowcut":300,"mix":1}] },
+    { "id":"echo","name":"Echo","vol":0,"fx":[{"id":"delay","type":"delay","time":0.75,"feedback":0.5,"tone":4500,"lowcut":400,"mix":1}] }
+  ],
+  "sections": [
+    {
+      "id": "intro",
+      "name": "Intro",
+      "bars": 16,
+      "play": { "pad":"A","keys":"A","drums":"H","choir":"A" },
+      "moves": [{"on":"pad.Shine","points":[[0,0.1],[16,0.5]]},{"on":"keys.vol","points":[[0,-18],[8,-13]]}]
+    },
+    {
+      "id": "build",
+      "name": "Build",
+      "bars": 8,
+      "play": { "pad":"A","keys":"A","drums":"H H R","reese":"A","riser":"A","choir":"A" },
+      "moves": [{"on":"reese.fx.filter.cut","points":[[0,120],[7,1400],[8,200]]}]
+    },
+    {
+      "id": "drop",
+      "name": "Drop",
+      "bars": 16,
+      "play": { "drums":"A A A B","reese":"A","stab":"A","keys":"A","hit":"A","pad":"A" },
+      "moves": [{"on":"reese.Bright","points":[[0,0.5],[16,0.75]]}]
+    },
+    {
+      "id": "break",
+      "name": "Break",
+      "bars": 8,
+      "play": { "pad":"A","choir":"A","keys":"A","riser":"A" },
+      "moves": [{"on":"pad.vol","points":[[0,-10],[8,-12]]}]
+    },
+    {
+      "id": "drop-2",
+      "name": "Drop 2",
+      "bars": 16,
+      "play": { "drums":"A B","reese":"B","stab":"A","choir":"A","pad":"A","hit":"A" },
+      "moves": [{"on":"reese.Growl","points":[[0,0.5],[16,0.85]]},{"on":"drums.fx.stutter.on","points":[[0,0],[15.49,0],[15.5,1],[16,1]]}]
+    },
+    { "id":"outro","name":"Outro","bars":8,"play":{"pad":"A","keys":"A","drums":"H"},"moves":[{"on":"master.vol","points":[[0,5],[4,5],[8,-16]]}] }
+  ],
+  "master": {
+    "vol": 5,
+    "fx": [
+      { "id":"comp","type":"comp","threshold":-12,"ratio":2,"attack":20,"release":120,"makeup":1 },
+      { "id":"drive","type":"drive","kind":"tape","amount":4,"tone":18000,"mix":0.7 }
+    ]
+  }
+}

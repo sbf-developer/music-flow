@@ -1,0 +1,14 @@
+{
+  "name": "music-flow",
+  "version": "0.1.0",
+  "description": "A music studio where the song is a document that you and Claude edit together",
+  "type": "module",
+  "private": true,
+  "bin": { "flow": "cli/flow.js" },
+  "scripts": {
+    "start": "node cli/server.js",
+    "flow": "node cli/flow.js",
+    "test": "node --test tests/flow.test.js"
+  },
+  "engines": { "node": ">=20" }
+}

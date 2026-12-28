@@ -1,0 +1,174 @@
+{
+  "title": "First Snow",
+  "bpm": 66,
+  "key": "D major",
+  "beats": 3,
+  "swing": 0,
+  "tracks": [
+    {
+      "id": "piano",
+      "name": "Felt piano",
+      "color": 1,
+      "sound": { "use":"Felt piano","knobs":{"Bright":0.45,"Sustain":0.75,"Mechanics":0.6} },
+      "vol": -4,
+      "pan": 0,
+      "human": 0.4,
+      "sends": { "space":0.35 },
+      "fx": [],
+      "patterns": {
+        "A": {
+          "bars": 8,
+          "notes": "0 D3 3 .5, .5 A3 1 .45, 1 F#4 1 .55, 2 A4 1 .6, 3 C#3 3 .5, 3.5 A3 1 .45, 4 E4 1 .55, 5 A4 1 .5, 6 B2 3 .5, 6.5 F#3 1 .45, 7 D4 1 .55, 8 F#4 1 .55, 9 G2 3 .5, 9.5 D3 1 .45, 10 B3 1 .5, 11 D4 1 .5, 12 D3 3 .5, 12.5 A3 1 .45, 13 F#4 1 .55, 14 D5 1 .65, 15 F#2 3 .5, 15.5 C#3 1 .45, 16 A3 1 .5, 17 C#5 1 .6, 18 G2 3 .5, 18.5 D3 1 .45, 19 B3 1 .5, 20 B4 1 .6, 21 A2 3 .5, 21.5 E3 1 .45, 22 A3 .5 .5, 22.5 B3 .5 .5, 23 C#4 1 .55"
+        },
+        "B": {
+          "bars": 8,
+          "notes": "0 F#5 2 .7, 2 E5 1 .6, 3 E5 1.5 .65, 4.5 D5 .5 .55, 5 C#5 1 .6, 6 D5 2 .7, 8 B4 1 .55, 9 A4 1.5 .6, 10.5 B4 .5 .55, 11 D5 1 .6, 12 F#5 1.5 .75, 13.5 G5 .5 .65, 14 A5 1 .75, 15 F#5 2 .7, 17 C#5 1 .6, 18 D5 1.5 .7, 19.5 B4 .5 .6, 20 G4 1 .55, 21 A4 3 .6, 0 D3+A3 3 .5, 3 C#3+A3 3 .45, 6 B2+F#3 3 .5, 9 G2+D3 3 .5, 12 D3+A3 3 .5, 15 F#2+C#3 3 .5, 18 G2+D3 3 .5, 21 A2+E3 3 .5"
+        }
+      }
+    },
+    {
+      "id": "strings",
+      "name": "Strings",
+      "color": 5,
+      "sound": { "use":"String section","knobs":{"Attack":0.55,"Bright":0.42} },
+      "vol": -11,
+      "pan": 0,
+      "human": 0.3,
+      "sends": { "space":0.45 },
+      "fx": [{"id":"eq","type":"eq","lowcut":90}],
+      "patterns": {
+        "A": {
+          "bars": 8,
+          "notes": "0 A3+D4+F#4 3 0.55, 3 A3+C#4+E4 3 0.55, 6 F#3+B3+D4 3 0.55, 9 G3+B3+D4 3 0.55, 12 A3+D4+F#4 3 0.55, 15 A3+C#4+F#4 3 0.55, 18 G3+B3+D4 3 0.55, 21 A3+C#4+E4 3 0.55"
+        },
+        "B": {
+          "bars": 8,
+          "notes": "0 A3+D4+F#4+A4 3 0.75, 3 A3+C#4+E4+A4 3 0.75, 6 F#3+B3+D4+F#4 3 0.75, 9 G3+B3+D4+G4 3 0.75, 12 A3+D4+F#4+A4 3 0.75, 15 A3+C#4+F#4+C#5 3 0.75, 18 B3+D4+G4+B4 3 0.75, 21 A3+E4+A4+C#5 3 0.75"
+        }
+      }
+    },
+    {
+      "id": "cello",
+      "name": "Cello",
+      "color": 7,
+      "sound": {
+        "code": "vib = 1+lfo(5.2)*.006*min(1,t*1.4)\nenv = adsr(.12,.3,.9,.35)\nbow = noise()*.05*Rosin\ns = saw(f*vib)*.8 + pulse(f*vib,.4)*.3 + bow\nbody = peak(peak(peak(s,240,.3,6),480,.3,4),1100,.3,3)\nout = lp(body, 500+Bright*2600+vel*900,.05)*env",
+        "knobs": { "Bright":0.4,"Rosin":0.8 },
+        "mono": true,
+        "glide": 0.09,
+        "name": "Cello"
+      },
+      "vol": -9,
+      "pan": 0.15,
+      "sends": { "space":0.4 },
+      "fx": [],
+      "patterns": {
+        "A": {
+          "bars": 8,
+          "notes": "0 D3 5 .6, 5 E3 1 .55, 6 F#3 3 .7, 9 G3 2 .7, 11 F#3 1 .6, 12 D3 3 .65, 15 C#3 3 .65, 18 B2 3 .7, 21 A2 1.5 .65, 22.5 C#3 1.5 .65"
+        }
+      }
+    },
+    {
+      "id": "glass",
+      "name": "Glass",
+      "color": 3,
+      "sound": { "use":"Glass pad","knobs":{"Attack":0.5,"Shine":0.25,"Release":0.6} },
+      "vol": -16,
+      "pan": 0,
+      "sends": { "space":0.6 },
+      "fx": [{"id":"eq","type":"eq","lowcut":300}],
+      "patterns": { "A":{"bars":8,"notes":"0 A4+D5 6 .5, 6 F#4+B4 6 .5, 12 A4+D5 6 .5, 18 G4+B4 3 .5, 21 A4+C#5 3 .5"} }
+    },
+    {
+      "id": "harp",
+      "name": "Harp",
+      "color": 2,
+      "sound": "Harp",
+      "vol": -9,
+      "pan": -0.25,
+      "human": 0.4,
+      "sends": { "space":0.45,"echo":0.15 },
+      "fx": [],
+      "patterns": {
+        "A": {
+          "bars": 8,
+          "notes": "0 D4 1 0.45, 0.5 F#4 1 0.50, 1 A4 1 0.55, 1.5 D5 1 0.60, 2 F#5 1 0.65, 2.5 A5 1 0.70, 3 C#4 1 0.45, 3.5 E4 1 0.50, 4 A4 1 0.55, 4.5 C#5 1 0.60, 5 E5 1 0.65, 5.5 A5 1 0.70, 6 B3 1 0.45, 6.5 D4 1 0.50, 7 F#4 1 0.55, 7.5 B4 1 0.60, 8 D5 1 0.65, 8.5 F#5 1 0.70, 9 G3 1 0.45, 9.5 B3 1 0.50, 10 D4 1 0.55, 10.5 G4 1 0.60, 11 B4 1 0.65, 11.5 D5 1 0.70, 12 D4 1 0.45, 12.5 F#4 1 0.50, 13 A4 1 0.55, 13.5 D5 1 0.60, 14 F#5 1 0.65, 14.5 A5 1 0.70, 15 C#4 1 0.45, 15.5 F#4 1 0.50, 16 A4 1 0.55, 16.5 C#5 1 0.60, 17 F#5 1 0.65, 17.5 A5 1 0.70, 18 B3 1 0.45, 18.5 D4 1 0.50, 19 G4 1 0.55, 19.5 B4 1 0.60, 20 D5 1 0.65, 20.5 G5 1 0.70, 21 A3 1 0.45, 21.5 C#4 1 0.50, 22 E4 1 0.55, 22.5 A4 1 0.60, 23 C#5 1 0.65, 23.5 E5 1 0.70"
+        }
+      }
+    },
+    {
+      "id": "choir",
+      "name": "Choir",
+      "color": 6,
+      "sound": { "use":"Choir","knobs":{"Vowel":0.75,"Breath":0.6,"Attack":0.6} },
+      "vol": -14,
+      "pan": 0,
+      "sends": { "space":0.6 },
+      "fx": [],
+      "patterns": {
+        "A": {
+          "bars": 8,
+          "notes": "0 D4+A4 3 0.6, 3 C#4+A4 3 0.6, 6 D4+F#4 3 0.6, 9 D4+G4 3 0.6, 12 D4+A4 3 0.6, 15 C#4+F#4 3 0.6, 18 D4+G4 3 0.6, 21 E4+A4 3 0.6"
+        }
+      }
+    },
+    {
+      "id": "low",
+      "name": "Low drum",
+      "color": 0,
+      "sound": { "use":"Impact","knobs":{"Length":0.3} },
+      "vol": -10,
+      "pan": 0,
+      "sends": { "space":0.4 },
+      "fx": [],
+      "patterns": { "A":{"bars":4,"notes":"0 C3 3 .7"} }
+    },
+    {
+      "id": "wind",
+      "name": "Wind",
+      "color": 8,
+      "sound": "Wind",
+      "vol": -27,
+      "pan": 0,
+      "sends": { "space":0.3 },
+      "fx": [],
+      "patterns": { "A":{"bars":8,"notes":"0 C3 24 .6"} }
+    }
+  ],
+  "buses": [
+    {
+      "id": "space",
+      "name": "Hall",
+      "vol": 0,
+      "fx": [{"id":"reverb","type":"reverb","size":0.9,"decay":4.5,"damp":5200,"pre":30,"lowcut":160,"shimmer":0.12,"mix":1}]
+    },
+    { "id":"echo","name":"Echo","vol":0,"fx":[{"id":"delay","type":"delay","time":1,"feedback":0.35,"mix":1}] }
+  ],
+  "sections": [
+    { "id":"alone","name":"Alone","bars":8,"play":{"piano":"A","wind":"A"} },
+    {
+      "id": "falling",
+      "name": "Falling",
+      "bars": 8,
+      "play": { "piano":"A","strings":"A","glass":"A","wind":"A" },
+      "moves": [{"on":"strings.vol","points":[[0,-20],[8,-11]]}]
+    },
+    { "id":"open","name":"Open","bars":8,"play":{"piano":"B","strings":"A","cello":"A","harp":"A","glass":"A"} },
+    {
+      "id": "full",
+      "name": "Full",
+      "bars": 8,
+      "play": { "piano":"B","strings":"B","cello":"A","harp":"A","choir":"A","low":"A","glass":"A" },
+      "moves": [{"on":"strings.Bright","points":[[0,0.3],[5,0.65],[8,0.35]]}]
+    },
+    { "id":"settle","name":"Settle","bars":8,"play":{"piano":"A","glass":"A","wind":"A"},"moves":[{"on":"glass.vol","points":[[0,-14],[8,-24]]}] }
+  ],
+  "master": {
+    "vol": 4,
+    "fx": [
+      { "id":"eq","type":"eq","low":2,"lowAt":90,"high":3,"highAt":4500 },
+      { "id":"comp","type":"comp","threshold":-18,"ratio":1.6,"attack":40,"release":300,"makeup":1 }
+    ]
+  }
+}
