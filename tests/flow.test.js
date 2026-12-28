@@ -9,7 +9,7 @@ import { render, toWav, measureLevel } from '../studio/engine/engine.js';
 import { parseWav } from '../studio/engine/wav.js';
 import { listen, chordName } from '../studio/engine/ears.js';
 import { hummed } from '../studio/engine/hum.js';
-import { objectStream, askClaude } from '../studio/ai.js';
+import { objectStream, askClaude, readable } from '../studio/ai.js';
 
 const one = (sound, notes = '0 A3 1 .8', more = {}) => normalise({ bpm: 120, key: 'A minor', tracks: [{ id: 'a', sound, patterns: { A: { bars: 1, notes } }, ...more }], sections: [{ id: 'x', bars: 1, play: { a: 'A' } }] }).song;
 const peak = (x) => x.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
@@ -61,3 +61,9 @@ test('asking: edits arrive live, mistakes go back once for repair', async () => 
 });
 test('a slowed version is longer and lower', () => { const s = one('Chip lead', '0 A3 4 .8'), slow = { ...s, speed: 0.5 }, a = render(s, { tail: 0 }), b = render(slow, { tail: 0 }); assert.equal(b.L.length, a.L.length * 2); const z = (x) => { let n = 0; for (let i = 5001; i < 35000; i++) if (x[i - 1] < 0 && x[i] >= 0) n++; return n; }; assert.ok(Math.abs(z(a.L) / z(b.L) - 2) < 0.1); });
 test('key order alone is not a change', () => { const s = normalise(demos[0][1]).song, flip = (v) => (Array.isArray(v) ? v.map(flip) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).reverse().map(([k, x]) => [k, flip(x)])) : v); assert.equal(stable(flip(s)), stable(s)); assert.deepEqual(describeChanges(s, flip(s)), []); });
+test('miscounted drum rows are put back on the grid and reported', () => {
+  const make = (kick, bars = 4) => normalise({ tracks: [{ id: 'd', sound: 'House kit', patterns: { A: { bars, hits: { kick } } } }], sections: [{ id: 's', bars, play: { d: 'A' } }] });
+  for (const n of [63, 66, 68, 70, 74]) { const { song, problems } = make('x...'.repeat(20).slice(0, n)); assert.equal(song.tracks[0].patterns.A.hits.kick.length, 64, `${n}`); assert.match(problems[0], new RegExp(`had ${n} steps`)); assert.ok(timeline(song).events.d.every((e) => Number.isInteger(e.beat * 4))); }
+  for (const [row, bars] of [['x...x...x...x...|x...x...x...x...', 2], ['x.xx.', 1], ['xxxxxxxxxxxx', 1], ['x', 1], ['x'.repeat(32), 1]]) assert.deepEqual(make(row, bars).problems, []);
+});
+test('Claude sees drum rows split by bar', () => { const { song } = normalise({ tracks: [{ id: 'd', sound: 'House kit', patterns: { A: { bars: 2, hits: { kick: 'x...x...x...x...x.......x.......' } } } }] }); assert.match(readable(song), /x\.\.\.x\.\.\.x\.\.\.x\.\.\.\|x\.\.\.\.\.\.\.x/); });

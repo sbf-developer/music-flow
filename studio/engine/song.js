@@ -76,6 +76,13 @@ export function parseHits(txt) {
   });
 }
 
+/** The step count a row should have: a whole number of steps per beat, or a deliberate 1–12 per bar (5, 7 … against the rest). */
+export function gridFor(steps, bars, beats) {
+  const all = bars * beats;
+  if (!steps || steps % all === 0 || (steps % bars === 0 && steps / bars <= 12)) return steps;
+  return [1, 2, 3, 4, 6, 8, 12, 16].map((k) => Math.round(k * all)).filter((n) => n > 0).reduce((a, b) => (Math.abs(b - steps) < Math.abs(a - steps) ? b : a));
+}
+
 // ───────────────────────────── sounds ─────────────────────────────
 /** A track's sound may be a library name, a library name with changes, or its own patch. */
 export function resolveSound(s) {
@@ -168,7 +175,10 @@ export function normalise(input) {
       if (!isObj(p)) continue;
       const q = { bars: clamp(Number(p.bars) || 1, 0.25, 64) };
       if (p.name) q.name = String(p.name);
-      if (isObj(p.hits)) { q.hits = {}; for (const [d, h] of Object.entries(p.hits)) { if (typeof h !== 'string') continue; q.hits[d] = h; if (kit && !kit[d]) bad.push(`${at}.patterns.${pid}: the kit has no "${d}" (it has ${Object.keys(kit).join(', ')})`); } }
+      if (isObj(p.hits)) { q.hits = {}; for (const [d, h] of Object.entries(p.hits)) { if (typeof h !== 'string') continue; const c = h.replace(/[\s|]/g, ''), want = gridFor(c.length, q.bars, song.beats); // a miscounted row would drift against everything else
+        q.hits[d] = want === c.length ? h : c.padEnd(want, '.').slice(0, want);
+        if (want !== c.length) bad.push(`${at}.patterns.${pid}.hits.${d} had ${c.length} steps for ${q.bars} bars of ${song.beats} beats, so it was cut to ${want}. Write it again as ${want} steps, with | after every bar`);
+        if (kit && !kit[d]) bad.push(`${at}.patterns.${pid}: the kit has no "${d}" (it has ${Object.keys(kit).join(', ')})`); } }
       if (p.notes !== undefined) { const pr = []; const txt = Array.isArray(p.notes) ? p.notes.map((n) => (Array.isArray(n) ? n.join(' ') : String(n))).join(', ') : String(p.notes); parseNotes(txt, pr); q.notes = txt; for (const x of pr.slice(0, 3)) bad.push(`${at}.patterns.${pid}: ${x}`); if (kit && txt.trim()) bad.push(`${at}.patterns.${pid}: a drum kit plays hits, not notes`); }
       if (!q.hits && q.notes === undefined) q[kit ? 'hits' : 'notes'] = kit ? {} : '';
       o.patterns[String(pid).replace(/[.\s+]/g, '-')] = q;

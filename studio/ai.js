@@ -19,6 +19,11 @@ export function objectStream() {
   };
 }
 
+/** The song as Claude reads it: drum rows get a | after every bar so steps can be counted. */
+export function readable(song) {
+  return JSON.stringify(song, (k, v) => (k === 'patterns' && v ? Object.fromEntries(Object.entries(v).map(([id, p]) => [id, p?.hits ? { ...p, hits: Object.fromEntries(Object.entries(p.hits).map(([d, h]) => { const c = h.replace(/[\s|]/g, ''), n = c.length / p.bars; return [d, n > 1 && Number.isInteger(n) ? c.match(new RegExp(`.{${n}}`, 'g')).join('|') : c]; })) } : p])) : v));
+}
+
 /** What the person is pointing at, in words Claude can use. */
 export function pointing(song, sel, beat) {
   const tl = timeline(song), out = [], t = song.tracks.find((x) => x.id === sel.track), s = tl.sections.find((x) => x.id === sel.section);
@@ -33,7 +38,7 @@ export async function askClaude({ home, song, text, sel, beat, history, report, 
   const rules = `${CRAFT}\n\n${REPLY_DOC}\n\n${reference()}`;
   let draft = clone(song), view = song, say = '', heard = report || null;
   const said = [];
-  let message = `The song now:\n${JSON.stringify(song)}\n\n${pointing(song, sel, beat)}\nImported samples: ${samples.join(', ') || 'none, so do not use sample()'}.\n${heard ? `\nHow it sounded last time you listened (may be slightly out of date):\n${heard}\n` : ''}${history.length ? `\nEarlier in this session:\n${history.slice(-8).map((h) => `Person: ${h.ask}\nYou: ${h.say}${h.undone ? ' (the person undid this)' : ''}`).join('\n')}\n` : ''}\nThe person says: ${text}`;
+  let message = `The song now:\n${readable(song)}\n\n${pointing(song, sel, beat)}\nImported samples: ${samples.join(', ') || 'none, so do not use sample()'}.\n${heard ? `\nHow it sounded last time you listened (may be slightly out of date):\n${heard}\n` : ''}${history.length ? `\nEarlier in this session:\n${history.slice(-8).map((h) => `Person: ${h.ask}\nYou: ${h.say}${h.undone ? ' (the person undid this)' : ''}`).join('\n')}\n` : ''}\nThe person says: ${text}`;
   const turns = [{ role: 'user', content: rules }];
   let edited = 0;
   for (let round = 0; round < 3; round++) {

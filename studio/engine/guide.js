@@ -20,7 +20,7 @@ Loudness is matched automatically: vol 0 is equally loud for every sound. Typica
 
 Patterns loop inside a section. A pattern has "bars" and either
   "notes": "start pitch length velocity, ..."  in beats, chords with +:  "0 C3+Eb3+G3 4 .7, 4 Bb2 1.5"   Overlapping notes slide on mono sounds with glide.
-  "hits": { "kick": "x...x...x...x...", "hat": "..x...x." }  for kits, evenly spread over the pattern, so 16 characters in 1 bar are sixteenths and 12 are triplets. x normal, X accent, 1–9 velocity, r two fast hits, z four fast hits, . rest.
+  "hits": { "kick": "x...x...x...x...", "hat": "..x...x." }  for kits, evenly spread over the pattern, so 16 characters in 1 bar are sixteenths and 12 are triplets. Put | after every bar (it is ignored) and count each bar: "x...x...x...x...|x...x..x..x.x...". Every row must fill the pattern exactly. x normal, X accent, 1–9 velocity, r two fast hits, z four fast hits, . rest.
 moves automate a value inside a section, straight lines between points, bars counted from the section start. Targets: track.Knob, track.vol, track.pan, track.send.space, track.fx.<fx id>.<control>, buses.space.vol, master.vol, master.fx.<fx id>.<control>. After the section the value returns to its normal setting.`;
 
 export const EDIT_DOC = `Edits are JSON objects, one per line. Paths use dots and ids (tracks.bass.vol, tracks.bass.fx.drive.amount, sections.drop.play.bass).
